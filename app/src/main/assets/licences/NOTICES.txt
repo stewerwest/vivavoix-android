@@ -1,0 +1,41 @@
+Parlance — composants distribués
+
+Sherpa-ONNX 2.0.1, k2-fsa et contributeurs, Apache 2.0
+https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.1
+
+Zipformer français, Shaojie Li, Apache 2.0
+https://huggingface.co/shaojieli/sherpa-onnx-streaming-zipformer-fr-2023-04-14
+Révision 3db9565d9633758d6b87b9a7b3dc09ebfb6b2c73
+Fichiers int8 renommés encoder.onnx, decoder.onnx et joiner.onnx, tokens.txt inchangé.
+
+Canary-180M-Flash, © NVIDIA, licence CC BY 4.0
+https://huggingface.co/nvidia/canary-180m-flash
+https://creativecommons.org/licenses/by/4.0/
+Conversion en ONNX et quantification int8 par csukuangfj (Sherpa-ONNX).
+https://huggingface.co/csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8
+Révision 9077164e0d3dd1d5353743e89ceaa1d3a770838c, fichiers inchangés.
+
+Silero VAD, © 2020-present Silero Team, licence MIT dans Silero.txt.
+https://github.com/snakers4/silero-vad
+https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+
+ONNX Runtime, Microsoft Corporation, MIT (voir ONNX-Runtime.txt)
+Kotlin stdlib 2.0.21 et annotations 23.0.0, JetBrains et contributeurs, Apache 2.0
+https://github.com/JetBrains/kotlin
+https://github.com/JetBrains/java-annotations
+
+Le texte de la licence Apache figure dans Apache-2.0.txt.
+Les sources et la licence du dictionnaire figurent dans lexique.txt.
+
+Traduction de texte et détection de langue
+Knit translate-native 0.1.0, auteurs de Knit, GPL-3.0-or-later
+https://github.com/getknit/knit-translate-native
+https://central.sonatype.com/artifact/app.getknit/translate-native/0.1.0
+slimt, auteurs de slimt, GPL-2.0-or-later • https://github.com/jerinphilip/slimt
+Bergamot et Marian, MPL-2.0 • https://github.com/browsermt/bergamot-translator
+ssplit, ruy, SentencePiece et CLD2, Apache-2.0
+cpuinfo, BSD-2-Clause • voir BSD-2-Clause-cpuinfo.txt
+Modèles optionnels de Mozilla Firefox Translations, téléchargés sur demande.
+https://github.com/mozilla/firefox-translations-models
+https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
+

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de Couleurs.java pour le démarrage et les menus. MareeTest vérifie qu'elles sont égales. -->
+<resources>
+    <color name="fond_corail">#F9F0EF</color>
+    <color name="carte_corail">#FFFBFB</color>
+    <color name="encre_corail">#2A1513</color>
+    <color name="accent_corail">#963633</color>
+    <color name="fond_soleil">#F6F2EB</color>
+    <color name="carte_soleil">#FEFCF9</color>
+    <color name="encre_soleil">#251908</color>
+    <color name="accent_soleil">#844C00</color>
+    <color name="fond_algue">#EDF5EF</color>
+    <color name="carte_algue">#FAFDFB</color>
+    <color name="encre_algue">#0D2114</color>
+    <color name="accent_algue">#006F38</color>
+    <color name="fond_lagon">#EBF5F5</color>
+    <color name="carte_lagon">#F9FDFD</color>
+    <color name="encre_lagon">#032122</color>
+    <color name="accent_lagon">#006E77</color>
+    <color name="fond_ocean">#EEF3F9</color>
+    <color name="carte_ocean">#FBFDFF</color>
+    <color name="encre_ocean">#101C2C</color>
+    <color name="accent_ocean">#1E5BA1</color>
+    <color name="fond_crepuscule">#F3F1F8</color>
+    <color name="carte_crepuscule">#FDFCFF</color>
+    <color name="encre_crepuscule">#1E182A</color>
+    <color name="accent_crepuscule">#674698</color>
+    <color name="fond_bruyere">#F8F0F3</color>
+    <color name="carte_bruyere">#FFFBFD</color>
+    <color name="encre_bruyere">#28151E</color>
+    <color name="accent_bruyere">#8E3665</color>
+    <color name="fond_galet">#EFF3F9</color>
+    <color name="carte_galet">#FBFCFF</color>
+    <color name="encre_galet">#121C2C</color>
+    <color name="accent_galet">#4C5B75</color>
+    <attr name="carteVivavoix" format="color"/>
+    <style name="Parlance.soleil">
+        <item name="android:colorAccent">@color/accent_soleil</item>
+        <item name="android:windowBackground">@color/fond_soleil</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.soleil</item>
+    </style>
+    <style name="Dialogue.soleil">
+        <item name="carteVivavoix">@color/carte_soleil</item>
+        <item name="android:colorAccent">@color/accent_soleil</item>
+        <item name="android:colorBackground">@color/carte_soleil</item>
+        <item name="android:textColorPrimary">@color/encre_soleil</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_soleil</item>
+    </style>
+    <style name="Parlance.algue">
+        <item name="android:colorAccent">@color/accent_algue</item>
+        <item name="android:windowBackground">@color/fond_algue</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.algue</item>
+    </style>
+    <style name="Dialogue.algue">
+        <item name="carteVivavoix">@color/carte_algue</item>
+        <item name="android:colorAccent">@color/accent_algue</item>
+        <item name="android:colorBackground">@color/carte_algue</item>
+        <item name="android:textColorPrimary">@color/encre_algue</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_algue</item>
+    </style>
+    <style name="Parlance.lagon">
+        <item name="android:colorAccent">@color/accent_lagon</item>
+        <item name="android:windowBackground">@color/fond_lagon</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.lagon</item>
+    </style>
+    <style name="Dialogue.lagon">
+        <item name="carteVivavoix">@color/carte_lagon</item>
+        <item name="android:colorAccent">@color/accent_lagon</item>
+        <item name="android:colorBackground">@color/carte_lagon</item>
+        <item name="android:textColorPrimary">@color/encre_lagon</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_lagon</item>
+    </style>
+    <style name="Parlance.ocean">
+        <item name="android:colorAccent">@color/accent_ocean</item>
+        <item name="android:windowBackground">@color/fond_ocean</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.ocean</item>
+    </style>
+    <style name="Dialogue.ocean">
+        <item name="carteVivavoix">@color/carte_ocean</item>
+        <item name="android:colorAccent">@color/accent_ocean</item>
+        <item name="android:colorBackground">@color/carte_ocean</item>
+        <item name="android:textColorPrimary">@color/encre_ocean</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_ocean</item>
+    </style>
+    <style name="Parlance.crepuscule">
+        <item name="android:colorAccent">@color/accent_crepuscule</item>
+        <item name="android:windowBackground">@color/fond_crepuscule</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.crepuscule</item>
+    </style>
+    <style name="Dialogue.crepuscule">
+        <item name="carteVivavoix">@color/carte_crepuscule</item>
+        <item name="android:colorAccent">@color/accent_crepuscule</item>
+        <item name="android:colorBackground">@color/carte_crepuscule</item>
+        <item name="android:textColorPrimary">@color/encre_crepuscule</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_crepuscule</item>
+    </style>
+    <style name="Parlance.bruyere">
+        <item name="android:colorAccent">@color/accent_bruyere</item>
+        <item name="android:windowBackground">@color/fond_bruyere</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.bruyere</item>
+    </style>
+    <style name="Dialogue.bruyere">
+        <item name="carteVivavoix">@color/carte_bruyere</item>
+        <item name="android:colorAccent">@color/accent_bruyere</item>
+        <item name="android:colorBackground">@color/carte_bruyere</item>
+        <item name="android:textColorPrimary">@color/encre_bruyere</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_bruyere</item>
+    </style>
+    <style name="Parlance.galet">
+        <item name="android:colorAccent">@color/accent_galet</item>
+        <item name="android:windowBackground">@color/fond_galet</item>
+        <item name="android:alertDialogTheme">@style/Dialogue.galet</item>
+    </style>
+    <style name="Dialogue.galet">
+        <item name="carteVivavoix">@color/carte_galet</item>
+        <item name="android:colorAccent">@color/accent_galet</item>
+        <item name="android:colorBackground">@color/carte_galet</item>
+        <item name="android:textColorPrimary">@color/encre_galet</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_galet</item>
+    </style>
+</resources>

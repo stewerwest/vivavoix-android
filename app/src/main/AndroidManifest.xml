@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <application android:allowBackup="false" android:icon="@drawable/icone" android:label="@string/app_name"
+        android:usesCleartextTraffic="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/donnees_privees"
+        android:theme="@style/Parlance" android:supportsRtl="true">
+        <!-- Android 16 ignore « portrait » sur les tablettes ; Duo pose deux moitiés face à face, il en a besoin. -->
+        <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true"/>
+        <activity android:name=".Reponses" android:exported="false"/>
+        <activity android:name=".Preferences" android:exported="false"/>
+        <activity android:name=".Duo" android:exported="false" android:launchMode="singleTop"
+            android:label="Vivavoix Duo" android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
+        <activity android:name=".VoixDuo" android:exported="false" android:launchMode="singleTop"
+            android:label="La voix de Duo" android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
+        <activity android:name=".Vocal" android:exported="false" android:launchMode="singleTop"
+            android:label="Vocal traduit" android:windowSoftInputMode="adjustResize|stateAlwaysHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>
+        <provider android:name=".Partage" android:authorities="${applicationId}.partage"
+            android:exported="false" android:grantUriPermissions="true"/>
+        <activity android:name=".Calibrage" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>
+        <activity android:name=".GestionLangues" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"/>
+        <activity android:name=".Traduire" android:exported="true" android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.lecture"
+            android:label="Traduire avec Vivavoix" android:windowSoftInputMode="adjustResize|stateAlwaysHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT"/>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".Accueil" android:exported="true" android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".Clavier" android:label="@string/ime_name" android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true" android:theme="@android:style/Theme.InputMethod">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/methode"/>
+        </service>
+    </application>
+</manifest>

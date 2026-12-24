@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de Couleurs.java pour le démarrage et les menus. MareeTest vérifie qu'elles sont égales. -->
+<resources>
+    <color name="fond_corail">#191010</color>
+    <color name="carte_corail">#241917</color>
+    <color name="encre_corail">#F9F1F1</color>
+    <color name="accent_corail">#FFA59D</color>
+    <color name="fond_soleil">#16120C</color>
+    <color name="carte_soleil">#211B12</color>
+    <color name="encre_soleil">#F7F3EE</color>
+    <color name="accent_soleil">#EBB76C</color>
+    <color name="fond_algue">#0E1510</color>
+    <color name="carte_algue">#151E18</color>
+    <color name="encre_algue">#EFF5F1</color>
+    <color name="accent_algue">#84D6A2</color>
+    <color name="fond_lagon">#0B1515</color>
+    <color name="carte_lagon">#121E1F</color>
+    <color name="encre_lagon">#EEF5F5</color>
+    <color name="accent_lagon">#59D6DD</color>
+    <color name="fond_ocean">#0F1319</color>
+    <color name="carte_ocean">#161C24</color>
+    <color name="encre_ocean">#F0F4F9</color>
+    <color name="accent_ocean">#90C4FF</color>
+    <color name="fond_crepuscule">#141118</color>
+    <color name="carte_crepuscule">#1D1A23</color>
+    <color name="encre_crepuscule">#F4F2F8</color>
+    <color name="accent_crepuscule">#CCB1FE</color>
+    <color name="fond_bruyere">#181014</color>
+    <color name="carte_bruyere">#22181D</color>
+    <color name="encre_bruyere">#F8F1F4</color>
+    <color name="accent_bruyere">#F7A3CB</color>
+    <color name="fond_galet">#0F1319</color>
+    <color name="carte_galet">#171C24</color>
+    <color name="encre_galet">#F0F4F9</color>
+    <color name="accent_galet">#B3C2DA</color>
+</resources>

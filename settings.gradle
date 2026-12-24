@@ -1,0 +1,6 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+rootProject.name = 'Vivavoix'
+include ':app'
+// Google Play : les modèles partent dans deux packs (outils/preparer.py les prépare).
+if (providers.gradleProperty('magasin').isPresent()) include ':play:ecoute', ':play:parole'

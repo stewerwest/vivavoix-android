@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Vivavoix</string>
+    <string name="ime_name">Vivavoix • Français</string>
+    <string name="langue">Français (AZERTY)</string>
+    <style name="Parlance" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/accent_corail</item>
+        <item name="android:windowBackground">@color/fond_corail</item>
+        <item name="android:alertDialogTheme">@style/Dialogue</item>
+        <item name="android:windowLightStatusBar">@bool/jour</item>
+    </style>
+    <!-- Menus et confirmations : mêmes couleurs que Couleurs.java (carte, encre, accent, fond). -->
+    <bool name="jour">true</bool>
+    <style name="DialogueBase" parent="android:style/Theme.Material.Light.Dialog.Alert"/>
+    <style name="Dialogue" parent="DialogueBase">
+        <item name="android:windowBackground">@drawable/dialogue</item>
+        <item name="carteVivavoix">@color/carte_corail</item>
+        <item name="android:colorAccent">@color/accent_corail</item>
+        <item name="android:colorBackground">@color/carte_corail</item>
+        <item name="android:textColorPrimary">@color/encre_corail</item>
+        <item name="android:textColorAlertDialogListItem">@color/encre_corail</item>
+    </style>
+</resources>

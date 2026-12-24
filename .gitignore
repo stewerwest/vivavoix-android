@@ -1,0 +1,21 @@
+# Compilation
+.gradle/
+build/
+out-tests/
+local.properties
+__pycache__/
+
+# Pris chez leurs auteurs par outils/preparer.py
+telechargements/
+app/libs/
+app/src/main/assets/silero_vad.onnx
+play/*/src/main/assets/
+
+# Jamais dans le dépôt
+*.p12
+*.jks
+*.keystore
+*.apk
+*.aab
+signature*/
+*mot-de-passe*

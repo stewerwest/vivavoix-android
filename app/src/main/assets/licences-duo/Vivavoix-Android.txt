@@ -1,0 +1,41 @@
+Vivavoix pour Android : composants et licences
+
+MODÈLES
+- Parakeet-TDT-0.6B v3, dictée. Auteur : NVIDIA. Licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Source : https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+  Modifié : converti en ONNX et compressé (int8) par le projet sherpa-onnx.
+- Canary-180M-flash, traduction de la voix. Auteur : NVIDIA. Licence CC BY 4.0.
+  Source : https://huggingface.co/nvidia/canary-180m-flash
+  Modifié : converti en ONNX et compressé (int8) par le projet sherpa-onnx.
+- Zipformer français, texte en direct. Auteur : Shaojie Li. Licence Apache 2.0.
+  Source : https://huggingface.co/shaojieli/sherpa-onnx-streaming-zipformer-fr-2023-04-14
+- Supertonic 3, voix. Copyright (c) 2026 Supertone Inc. Modèle sous licence BigScience Open RAIL-M, code d'exemple sous licence MIT.
+  Source : https://huggingface.co/Supertone/supertonic-3
+  Modifié : converti et compressé (int8) par le projet sherpa-onnx.
+- Pocket TTS, « Ma voix ». Auteur : Kyutai. Licence CC BY 4.0.
+  Source : https://huggingface.co/kyutai/pocket-tts
+  Modifié : converti en ONNX et compressé (int8) par le projet sherpa-onnx.
+- Whisper tiny, langue parlée. Copyright (c) 2022 OpenAI. Licence MIT.
+- Silero VAD, détection de la voix. Copyright (c) 2020-present Silero Team. Licence MIT.
+- Traduction de textes : modèles de Mozilla Firefox Translations, téléchargés seulement à ta demande.
+
+RÈGLES D'UTILISATION DE LA VOIX
+La licence de Supertonic (paragraphe 5 et annexe A) s'applique à toute personne qui utilise la voix de Vivavoix. En utilisant la lecture à voix haute, tu t'engages à les respecter. En particulier, il est interdit de s'en servir :
+- pour enfreindre une loi, ou nuire à quelqu'un, en particulier à un mineur ;
+- pour se faire passer pour une autre personne sans son accord ;
+- pour diffuser de fausses informations dans le but de nuire, harceler, menacer ou discriminer ;
+- pour diffuser un contenu sans dire clairement qu'il est produit par une machine ;
+- pour donner un avis médical, décider automatiquement des droits d'une personne, ou servir à la justice, à la police ou au contrôle de l'immigration.
+Ce résumé ne remplace pas le texte de la licence, qui seul fait foi.
+« Ma voix » sert à parler avec ta propre voix. N'y enregistre personne d'autre sans son accord.
+
+LOGICIELS
+- sherpa-onnx 2.0.1, projet k2-fsa : licence Apache 2.0.
+- ONNX Runtime, Copyright (c) Microsoft Corporation : licence MIT.
+- Knit translate-native 0.1.0, auteurs de Knit : licence GPL 3.0 ou ultérieure (https://github.com/getknit/knit-translate-native).
+- slimt, auteurs de slimt : licence GPL 2.0 ou ultérieure (https://github.com/jerinphilip/slimt).
+- Bergamot et Marian : licence MPL 2.0. ssplit, ruy, SentencePiece et CLD2 : licence Apache 2.0. cpuinfo : licence BSD.
+- Kotlin, JetBrains et contributeurs : licence Apache 2.0.
+
+LEXIQUE
+- Suggestions de mots : adaptation de Lexique 4.10, de Boris New, Christophe Pallier et contributeurs. Licence CC BY-SA 4.0 (https://www.lexique.org).
