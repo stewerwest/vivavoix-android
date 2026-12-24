@@ -178,11 +178,12 @@ final class PanneauDictee extends FrameLayout {
                 break;
             case FINALISATION:
                 etat.setText(traduction ? "Traduction…" : "Dernière relecture…");
-                maree.aller(u.moi, u.moi2, .45f, 1f, 5f, .06f);
+                maree.aller(u.moi, u.moi2, .38f, 1f, 5f, .06f);
                 break;
             case LECTURE:
                 etat.setText("Lecture à voix haute");
-                maree.aller(u.moi, u.moi2, .5f, 1f, 1.5f, .09f);
+                // Au-dessus de trois lignes de texte : plus bas, la vague touchait la première.
+                maree.aller(u.moi, u.moi2, .38f, 1f, 1.5f, .09f);
                 break;
             default: break;
         }

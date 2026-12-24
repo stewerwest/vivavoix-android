@@ -59,12 +59,12 @@ final class Fil {
 
     private String confirmer(String relu,String temoin,int limite) {
         List<String> mots=complets(relu);
-        int recoupe=accord(mots,precedent,false);
+        int recoupe=accord(mots,precedent);
         precedent=mots;
         if(recoupe>limite) return "";
         if(temoin!=null && !temoin.isEmpty()) {
             List<String> preuve=complets(temoin);
-            int commun=accord(mots,preuve,true);
+            int commun=accordTemoin(mots,preuve);
             // Si le début reste contesté, accumuler du contexte en silence.
             // Une seule relecture peut anticiper quelques mots, avec un mot
             // témoin supplémentaire entièrement reconnu des deux côtés.
@@ -79,7 +79,7 @@ final class Fil {
         // prononciation. Conserver un mot de contexte de plus pour la syntaxe.
         int n=Math.min(recoupe,mots.size()-1);
         if(n<2) return "";
-        String texte=String.join(" ",mots.subList(0,n));
+        String texte=suite(mots.subList(0,n));
         if(texte.length()<=dernier.length() || !texte.startsWith(dernier)) return "";
         if(!dernier.isEmpty() && " ,;:.!?…".indexOf(texte.charAt(dernier.length()))<0) return "";
         if(texte.matches("(?isu).*\\b(?:point|point d|points de|à la|nouvelle|deux|rendez)\\s*$")) return "";
@@ -92,14 +92,51 @@ final class Fil {
         return texte;
     }
 
-    private static int accord(List<String> a,List<String> b,boolean souple) {
-        int i=0;
-        while(i<a.size() && i<b.size()) {
-            String x=a.get(i), y=b.get(i);
-            if(!x.equals(y) && (!souple || !x.replace('’','\'').equalsIgnoreCase(y.replace('’','\'')))) break;
-            i++;
+    /** Le passage déjà affiché ne bouge pas : si seule sa ponctuation a changé, on ajoute la suite. */
+    private String suite(List<String> mots) {
+        String texte=String.join(" ",mots);
+        if(dernier.isEmpty() || texte.startsWith(dernier)) return texte;
+        StringBuilder vu=new StringBuilder(),x=new StringBuilder();
+        lettres(dernier,vu);
+        for(int i=0;i<mots.size() && x.length()<vu.length();i++) {
+            lettres(mots.get(i),x);
+            if(x.length()==vu.length() && x.toString().contentEquals(vu))
+                return i+1<mots.size() ? dernier+" "+String.join(" ",mots.subList(i+1,mots.size())) : dernier;
         }
+        return texte;
+    }
+
+    private static int accord(List<String> a,List<String> b) {
+        int i=0;
+        while(i<a.size() && i<b.size() && a.get(i).equals(b.get(i))) i++;
         return i;
+    }
+
+    /**
+     * Mots de {@code a} que le témoin a aussi entendus depuis le début. Le premier moteur n'écrit ni
+     * ponctuation ni la plupart des traits d'union : « Coucou, » et « dix-huit » valent « COUCOU » et
+     * « DIX HUIT ». Sans cela, un message commençant par « Salut, » ne montrait rien avant sa fin.
+     */
+    private static int accordTemoin(List<String> a,List<String> b) {
+        StringBuilder x=new StringBuilder(),y=new StringBuilder();
+        int j=0,communs=0;
+        for(int i=0;i<a.size();i++) {
+            lettres(a.get(i),x);
+            while(y.length()<x.length() && j<b.size()) lettres(b.get(j++),y);
+            int n=Math.min(x.length(),y.length());
+            if(!x.substring(0,n).contentEquals(y.substring(0,n))) break;
+            if(x.length()==y.length()) communs=i+1;
+        }
+        return communs;
+    }
+
+    private static void lettres(String mot,StringBuilder dans) {
+        String s=mot.toLowerCase(java.util.Locale.FRENCH);
+        for(int i=0;i<s.length();) {
+            int cp=s.codePointAt(i);
+            if(Character.isLetterOrDigit(cp)) dans.appendCodePoint(cp);
+            i+=Character.charCount(cp);
+        }
     }
 
     private static List<String> complets(String draft) {

@@ -74,10 +74,11 @@ public final class VoixDuo extends Ecran {
         FrameLayout fond = new FrameLayout(this);
         fond.setBackgroundColor(u.surface);
         maree = new Maree(this, false);
-        ((android.view.ViewGroup) scroll.getParent()).removeView(scroll);
+        ((android.view.ViewGroup) cadre.getParent()).removeView(cadre);
+        cadre.setBackground(null);
         scroll.setBackground(null);
         fond.addView(maree, ALL, ALL);
-        fond.addView(scroll, ALL, ALL);
+        fond.addView(cadre, ALL, ALL);
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             getWindow().setStatusBarColor(0);
             getWindow().setNavigationBarColor(0);

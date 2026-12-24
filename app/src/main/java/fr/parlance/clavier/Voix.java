@@ -36,7 +36,7 @@ final class Voix {
     private static java.lang.ref.WeakReference<Voix> clavier=new java.lang.ref.WeakReference<>(null);
     Voix(Context c) {
         app=c.getApplicationContext();
-        engine=new Direct(app.getAssets());
+        engine=new Direct(app.getAssets(),Puissance.grandModele(app));
         clavier=new java.lang.ref.WeakReference<>(this);
     }
     static void libererSiInactif() {
@@ -78,7 +78,9 @@ final class Voix {
         volatile boolean captureDone;
         volatile RuntimeException captureError;
         Future<?> capture;
-        final ArrayBlockingQueue<short[]> pending=new ArrayBlockingQueue<>(100);
+        // Trente secondes de son en attente : la relecture d'une longue phrase peut en prendre douze sur un
+        // petit téléphone, pendant que la personne continue de parler (`Direct.improved`).
+        final ArrayBlockingQueue<short[]> pending=new ArrayBlockingQueue<>(300);
         final ArrayBlockingQueue<short[]> recycle=new ArrayBlockingQueue<>(8);
         final float[] conversion=new float[BLOC];
         final java.util.concurrent.atomic.AtomicBoolean signal=new java.util.concurrent.atomic.AtomicBoolean();

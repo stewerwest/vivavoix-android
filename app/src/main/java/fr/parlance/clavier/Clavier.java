@@ -97,7 +97,21 @@ public class Clavier extends InputMethodService {
     @Override public boolean onEvaluateFullscreenMode() { return false; }
     @Override public View onCreateInputView() {
         layout=new Disposition(this);
+        barreDuTelephone(layout.sombre());
         return layout.root;
+    }
+
+    /**
+     * Depuis Android 15, le clavier passe sous la barre du téléphone, qui le voile de gris. Sans ce
+     * voile, le clavier garde sa couleur jusqu'en bas ; ses boutons sont foncés sur un clavier clair.
+     */
+    private void barreDuTelephone(boolean sombre) {
+        android.view.Window f=getWindow()==null ? null : getWindow().getWindow();
+        if(android.os.Build.VERSION.SDK_INT<35 || f==null) return;
+        f.setNavigationBarContrastEnforced(false);
+        android.view.WindowInsetsController c=f.getInsetsController();
+        int clair=android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        if(c!=null) c.setSystemBarsAppearance(sombre ? 0 : clair,clair);
     }
 
     @Override public void onStartInput(EditorInfo editor,boolean restarting) {

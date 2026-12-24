@@ -46,6 +46,7 @@ final class Francais {
     static String format(String raw,String left,boolean end,boolean period) {
         String s=raw.trim().replaceAll("\\s+"," ")
                 .replaceAll("\\s*['’]\\s*","’").replaceAll("\\s*-\\s*","-");
+        s=Tirets.remettre(s);
         if(s.isEmpty()) return "";
         // Zipformer emits all caps. The second pass already recovers case and names.
         if(s.equals(s.toUpperCase(Locale.FRENCH)) && !s.matches("(SMS|TGV|TV|USB|GPS|SNCF|RER|SAV|OK|CV|PDF|PSG)[.!?]?"))

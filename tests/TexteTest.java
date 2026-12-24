@@ -20,6 +20,10 @@ public final class TexteTest {
         egal(Texte.nettoyer("<unk> Bonjour  , à demain"), "Bonjour, à demain");
         egal(Texte.nettoyer(" . "), "");
         egal(Texte.nettoyer(null), "");
+        egal(Texte.nettoyer("go straight ahead."), "Go straight ahead.");
+        egal(Texte.nettoyer("où es-tu ?"), "Où es-tu?");
+        egal(Texte.nettoyer("iPhone en charge."), "iPhone en charge.");
+        egal(Texte.nettoyer("¿dónde estás?"), "¿dónde estás?");
         egal(Texte.suite("", "Hello."), "Hello.");
         egal(Texte.suite("Hello.", ""), "Hello.");
         egal(Texte.suite("Hello.", "How are you?"), "Hello. How are you?");

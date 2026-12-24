@@ -58,6 +58,7 @@ public final class PhotosTest {
     private void page(Activity a, String nom) throws Exception {
         ViewGroup racine = a.findViewById(android.R.id.content);
         View scroll = racine.getChildAt(0);
+        if (a instanceof Ecran && ((Ecran) a).cadre == scroll) scroll = ((Ecran) a).scroll;
         int l = racine.getWidth(), h = l * 3;
         if (scroll instanceof android.widget.ScrollView) {
             View p = ((ViewGroup) scroll).getChildAt(0);

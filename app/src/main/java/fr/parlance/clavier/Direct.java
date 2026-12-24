@@ -22,7 +22,9 @@ final class Direct {
 
     interface Emit { void result(String text,boolean complete); }
 
-    Direct(AssetManager source) { assets=source; }
+    /** Faux sur un appareil qui a peu de mémoire : Canary relit alors le français. */
+    private final boolean grand;
+    Direct(AssetManager source,boolean grandModele) { assets=source; grand=grandModele; }
 
     void warm() {
         if(online!=null) return;
@@ -78,9 +80,10 @@ final class Direct {
             OfflineRecognizerConfig cfg=new OfflineRecognizerConfig();
             cfg.setFeatConfig(new FeatureConfig(RATE,80,0f));
             OfflineModelConfig m=cfg.getModelConfig();
-            if(viaParakeet || (!english && "fr".equals(language) && parakeet())) {
+            if(viaParakeet || (!english && "fr".equals(language) && grand && parakeet())) {
                 // Duo : Parakeet-TDT-0.6B v3 relit le français. Banc PC (banc-francais) :
                 // 5,5 % d'erreurs de mots contre 7,7 % pour Canary-180M, 4,8 % contre 10,1 % en débit rapide.
+                // Sur un appareil de moins de 6 Go, Canary garde la relecture (voir Puissance).
                 OfflineTransducerModelConfig t=new OfflineTransducerModelConfig();
                 t.setEncoder("parakeet/encoder.int8.onnx");
                 t.setDecoder("parakeet/decoder.int8.onnx");
@@ -213,6 +216,7 @@ final class Direct {
         private int prochaine=RATE*17/10;
         private Future<String> controle;
         private String temoin="";
+        private boolean apercuVide;
         private final boolean comparerFrancais;
         void progressif(boolean actif) {progressif=actif;}
         Session(boolean accurate,BooleanSupplier cancel,Emit emit) {
@@ -312,7 +316,8 @@ final class Direct {
                             if(!draft.isEmpty()) preuve=draft;
                         }
                         if(comparerFrancais && accord!=null) relu=accord.corrige(relu,preuve);
-                        String stable=french && !comparerFrancais
+                        // Le premier moteur n'a encore rien entendu : peut-être un bruit, ne rien montrer.
+                        String stable=comparerFrancais && preuve.isEmpty() ? "" : french && !comparerFrancais
                                 ? validation.confirmerAnglais(relu,temoin)
                                 : validation.confirmer(relu,preuve);
                         if(!stable.isEmpty()) emit.result(stable,false);
@@ -350,6 +355,17 @@ final class Direct {
             draftDirty=false;
             String words=online.getResult(preview).getText().trim();
             if(!words.isEmpty()) draft=words;
+        }
+
+        /** Pousse les derniers sons jusqu'au premier moteur : un mot bref n'y arrive qu'à la fin. */
+        private void viderApercu() {
+            if(preview==null || apercuVide || cancelled.getAsBoolean()) return;
+            apercuVide=true;
+            preview.acceptWaveform(new float[RATE],RATE);
+            preview.inputFinished();
+            while(!cancelled.getAsBoolean() && online.isReady(preview)) online.decode(preview);
+            draftDirty=true;
+            collectDraft();
         }
 
         private Future<String> submitReview() {return submitReview(false);}
@@ -395,7 +411,10 @@ final class Direct {
             // A foreign model can be loading from cold while the first clip is
             // recorded. It has no second recognizer to fall back to.
             long deadline=SystemClock.elapsedRealtime()+(requireReview
-                    ? Math.max(10000,size*750L/RATE) : Math.max(3000,size*280L/RATE));
+                    ? Math.max(10000,size*750L/RATE) : grand ? Math.max(3000,size*280L/RATE)
+                    // Petit appareil, donc plus lent : passé ce délai, il ne resterait que le brouillon,
+                    // sans ponctuation et moins juste. Mieux vaut quelques secondes de plus.
+                    : Math.max(7000,size*600L/RATE));
             try {
                 while(!cancelled.getAsBoolean() && SystemClock.elapsedRealtime()<deadline) {
                     try {
@@ -403,7 +422,13 @@ final class Direct {
                         // then uses the live draft, without disabling the next review.
                         String text=pass.get(60,TimeUnit.MILLISECONDS);
                         collectDraft();
-                        if(requireReview || draft.isEmpty() || text.isEmpty()) return text;
+                        if(requireReview || text.isEmpty()) return text;
+                        if(draft.isEmpty()) {
+                            viderApercu();
+                            if(cancelled.getAsBoolean()) return "";
+                            if(draft.isEmpty()) return Preuve.sansTemoin(text);
+                        }
+                        text=Preuve.reponse(text,draft);
                         if(size<=RATE*7 && Accord.revoirDebut(text,draft) && !cancelled.getAsBoolean()) {
                             text=verifierDebut(text,deadline);
                         }
@@ -437,13 +462,11 @@ final class Direct {
                 String result="";
                 if(refine) result=improved();
                 if(result.isEmpty() && requireReview) failedReview=true;
-                if(result.isEmpty() && refine && !requireReview) provisoire=true;
                 if(result.isEmpty() && !requireReview && !cancelled.getAsBoolean()) {
-                    preview.acceptWaveform(new float[RATE],RATE);
-                    preview.inputFinished();
-                    while(!cancelled.getAsBoolean() && online.isReady(preview)) online.decode(preview);
-                    result=online.getResult(preview).getText().trim();
-                    if(result.isEmpty()) result=draft;
+                    viderApercu();
+                    result=draft;
+                    // Un simple bruit ne donne aucun mot : il ne rend pas la suite provisoire.
+                    if(refine && !result.isEmpty()) provisoire=true;
                 }
                 if(!result.isEmpty() && !cancelled.getAsBoolean()) {
                     if(!vad.empty()) {
@@ -458,6 +481,7 @@ final class Direct {
                 }
             }
             if(preview!=null) {preview.release();preview=null;}
+            apercuVide=false;
             discardEarly();
             levels.reset();
             inputSamples=0;

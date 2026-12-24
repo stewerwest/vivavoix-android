@@ -19,6 +19,7 @@ abstract class Ecran extends Activity {
     Ui u;
     LinearLayout page;
     ScrollView scroll;
+    android.widget.FrameLayout cadre;
     boolean large;
     private String habit;
 
@@ -46,21 +47,33 @@ abstract class Ecran extends Activity {
             int marge=Math.max(p,(r-l-maximum)/2);
             if(page.getPaddingLeft()!=marge) page.setPadding(marge,u.dp(12),marge,u.dp(28));
         });
+        // Les marges vont sur un cadre, pas sur la page défilante : Android ne compte pas la marge du bas
+        // d'une ScrollView quand il montre un champ, qui restait alors caché sous le clavier, écran couché.
+        cadre=new android.widget.FrameLayout(this);
+        cadre.setBackgroundColor(u.surface);
+        cadre.addView(scroll,ALL,ALL);
         if(Build.VERSION.SDK_INT>=30) {
             getWindow().setDecorFitsSystemWindows(false);
-            scroll.setOnApplyWindowInsetsListener((v,in)->{
+            cadre.setOnApplyWindowInsetsListener((v,in)->{
                 android.graphics.Insets a=in.getInsets(WindowInsets.Type.systemBars()|
                         WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
                 v.setPadding(a.left,a.top,a.right,a.bottom);
                 View focus=getCurrentFocus();
                 if(in.isVisible(WindowInsets.Type.ime()) && focus instanceof android.widget.EditText) {
-                    focus.post(()->focus.requestRectangleOnScreen(new android.graphics.Rect(0,0,
-                            focus.getWidth(),focus.getHeight()+u.dp(12)),false));
+                    // Après la mise en page : avant, la page croit encore avoir toute sa hauteur.
+                    v.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+                        @Override public boolean onPreDraw() {
+                            v.getViewTreeObserver().removeOnPreDrawListener(this);
+                            focus.requestRectangleOnScreen(new android.graphics.Rect(0,0,
+                                    focus.getWidth(),focus.getHeight()+u.dp(12)),false);
+                            return true;
+                        }
+                    });
                 }
                 return WindowInsets.CONSUMED;
             });
         }
-        setContentView(scroll);
+        setContentView(cadre);
     }
 
     /** La couleur a changé dans « Apparence » : l'écran resté dessous se refait. */

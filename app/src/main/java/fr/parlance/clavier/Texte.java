@@ -12,7 +12,13 @@ final class Texte {
                 .replaceAll("\\s{2,}", " ")
                 .trim();
         // Réponse vide ou réduite à une ponctuation : rien à dire.
-        return t.replaceAll("[\\p{Punct}\\s]", "").isEmpty() ? "" : t;
+        return t.replaceAll("[\\p{Punct}\\s]", "").isEmpty() ? "" : majuscule(t);
+    }
+
+    /** Majuscule au début d'une phrase : le petit moteur l'oublie parfois. « iPhone » reste tel quel. */
+    static String majuscule(String s) {
+        if (s.isEmpty() || !Character.isLowerCase(s.charAt(0)) || (s.length() > 1 && Character.isUpperCase(s.charAt(1)))) return s;
+        return Character.toTitleCase(s.charAt(0)) + s.substring(1);
     }
 
     /** Coupe le silence au début et à la fin (seuil d'énergie, marges de 60 ms et 180 ms). */

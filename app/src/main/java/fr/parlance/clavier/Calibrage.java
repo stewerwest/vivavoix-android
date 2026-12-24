@@ -132,7 +132,7 @@ public final class Calibrage extends Ecran {
                 volume.setVisibility(View.GONE);
                 status.setText("Micro coupé. Préparation de la comparaison…");
             });
-            if(engine==null) engine=new Direct(getAssets());
+            if(engine==null) engine=new Direct(getAssets(),Puissance.grandModele(this));
             Profil.Mesure m=engine.calibrer(PHRASES[item],pcm,()->active!=current,
                 n->publish(current,()->status.setText("Micro coupé · comparaison "+n+" sur "+Profil.ESSAIS.length)));
             if(m==null || !m.utilisable()) {

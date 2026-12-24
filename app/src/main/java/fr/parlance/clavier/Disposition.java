@@ -78,8 +78,13 @@ final class Disposition {
             root.setOnApplyWindowInsetsListener((v,wi) -> {
                 android.graphics.Insets in=wi.getInsets(WindowInsets.Type.navigationBars() |
                         WindowInsets.Type.displayCutout());
-                v.setPadding(in.left,0,in.right,in.bottom+u.dp(compact ? 2 : 8));
+                int bas=in.bottom+u.dp(compact ? 2 : 8);
+                boolean change=v.getPaddingBottom()!=bas || v.getPaddingLeft()!=in.left || v.getPaddingRight()!=in.right;
+                v.setPadding(in.left,0,in.right,bas);
                 deborder();
+                // Android annonce parfois ces marges après avoir fixé la hauteur du clavier, et perd la
+                // demande de mise en page faite ici : le bas passait alors sous la barre du téléphone.
+                if(change) v.post(v::requestLayout);
                 return wi;
             });
         }
@@ -91,6 +96,8 @@ final class Disposition {
         u.add(root,bar,ALL,u.dp(50),0,0);
         u.add(root,grid,0);
     }
+
+    boolean sombre() { return u.dark; }
 
     /** L'habillage avec lequel ces touches sont dessinées. */
     final String habit;

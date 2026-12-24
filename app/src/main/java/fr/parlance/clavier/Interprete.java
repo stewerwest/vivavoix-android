@@ -154,7 +154,8 @@ final class Interprete {
             try {
                 s.acceptWaveform(audio, RATE);
                 canary.decode(s);
-                return Texte.nettoyer(canary.getResult(s).getText());
+                String t = Texte.nettoyer(canary.getResult(s).getText());
+                return "fr".equals(cible) ? Tirets.phrase(t) : t;
             } finally {
                 s.release();
             }
@@ -197,7 +198,8 @@ final class Interprete {
                 try {
                     s.acceptWaveform(Gain.normaliser(audio), RATE);
                     parakeet.decode(s);
-                    return Texte.nettoyer(parakeet.getResult(s).getText());
+                    String t = Texte.nettoyer(parakeet.getResult(s).getText());
+                    return "fr".equals(lang) ? Tirets.phrase(t) : t;
                 } finally {
                     s.release();
                 }
@@ -222,7 +224,10 @@ final class Interprete {
         Pont.appeler(c, Pont.TRADUIRE, de, vers, texte, d -> {
             String e = d.getString("error");
             if (e != null) erreur.accept(e);
-            else r[0] = Texte.nettoyer(d.getString("text", ""));
+            else {
+                String t = Texte.nettoyer(d.getString("text", ""));
+                r[0] = "fr".equals(vers) ? Tirets.phrase(t) : t;
+            }
             fin.countDown();
         });
         try {
