@@ -1,5 +1,9 @@
 Vivavoix pour Android : composants et licences
 
+VIVAVOIX
+Copyright (C) 2026 les auteurs de Vivavoix. Logiciel libre sous licence GPL 3.0 ou ultérieure, fourni sans aucune garantie. Tu peux le copier, le modifier et le partager aux conditions de cette licence.
+Code source : https://github.com/stewerwest/vivavoix-android
+
 MODÈLES
 - Parakeet-TDT-0.6B v3, dictée. Auteur : NVIDIA. Licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
   Source : https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
