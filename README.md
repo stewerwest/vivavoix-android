@@ -15,7 +15,7 @@ Un clavier qui écrit ce que tu dis, en français, dans toutes tes applications.
 
 Ta voix et tes textes ne quittent pas ton téléphone : [confidentialité](CONFIDENTIALITE.md).
 
-État : version 1.7.0, en essai. Pas encore sur Google Play.
+État : version 1.7.1, en essai. Pas encore sur Google Play.
 
 ## Compiler
 

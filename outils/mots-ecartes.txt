@@ -1,0 +1,42 @@
+# Mots retirés du lexique du clavier au moment de la compilation (tâche filtrerMots de app/build.gradle).
+# Le clavier ne les propose plus et ils ne sont pas dans l'appli ; on peut toujours les taper ou les dicter.
+# Ce fichier n'est pas embarqué. Le lexique d'origine de Parlance n'est pas modifié.
+# Comparaison exacte, accents compris, y compris derrière l' d' j' m' t' s' n' c' qu'.
+# Règle : insultes visant une origine, une religion, une orientation, un sexe, un handicap ou un milieu ;
+# jurons ; argot sexuel. Les mots courants ou médicaux qui leur ressemblent restent (culotte, gitan, pédale,
+# macaque, enflure, traînée, pissenlit, anus...).
+
+# Origine, religion
+amerloque amerloques bamboula bamboulas basané basanée basanés bicot bicots boche boches bougnoule bougnoules
+bridé bridés chinetoque chinetoques goy gringo gringos jap japs métèque métèques moricaud nègre nègres négresse
+négresses negro negros négro négros noiraud peau-rouge peaux-rouges polack polacks renoi renois ricain ricaine
+ricains rital ritals romano romanos viet viets youpin youpins youtre
+
+# Orientation, sexe
+allumeuse allumeuses blondasse bombasse boniche boniches bonniche bonniches catin catins chaudasse chaudasses
+chochotte chochottes dyke femmelette femmelettes fiotte fiottes garce garces gouine gouines lopette lopettes
+nympho pédé pédés pétasse pétasses pouf pouffiasse pouffiasses poufiasse poufiasses tafiole tafioles tantouze
+tapette tapettes tarlouze tarlouzes travelo travelos
+
+# Handicap, milieu
+bouseux clodo clodos débile débiles gogol gogols nabot nabots péquenaud péquenauds péquenot péquenots plouc
+ploucs schizo schizos taré tarée tarées tarés l'attardé
+
+# Jurons
+bâtard bâtarde bâtardes bâtards batard batards bitch bitches bordélique burnes casse-couilles chiasse chiant
+chiante chiants chie chié chient chier chies chieur chieuse chieurs chiez chiotte chiottes conasse conasses
+connard connards connasse connasses contrefous corniaud couillon couillons couillu crevard damn déconnais
+déconnait déconnant déconne déconné déconnent déconner déconnes déconnez démerde démerdé démerdent démerder
+démerdes démerdez ducon emmerdant emmerdante emmerde emmerdé emmerdements emmerdent emmerder emmerdes emmerdeur
+emmerdeurs emmerdeuse emmerdez enculé enculés enfoiré enfoirés faux-cul faux-culs feignasse feignasses fout
+foutaient foutais foutaise foutaises foutait foutant foute foutent foutes fouteur foutez foutiez foutoir foutons
+foutra foutrai foutrais foutrait foutre foutu foutue foutues foutus fuck lèche-cul merde merdes merdeux merdier
+pissais pissait pissant pisse pissé pissent pisser pisses pisseuse pisseux pissez putain putains raclure raclures
+salaud salauds saligaud salop salopard salopards salope saloperie salopes shit trou-du-cul trouduc
+
+# Argot sexuel
+baisable baisaient baisais baisait baisant baise baisé baisée baisent baises baisez baisons bandant bandante bite
+bites bitte branlais branle branlé branlée branler branles branlette branlettes branleur branleurs chaude-pisse
+engrossé engrossée engrosser fellation cunnilingus foufoune gode godemiché maquerelle micheton nibard nibards
+nichon nichons niqué niquée niquer partouze partouzes sodomie suceur suceurs suceuse tits tringler vibro
+vibromasseur zob
