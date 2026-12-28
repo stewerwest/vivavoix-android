@@ -22,6 +22,8 @@ final class Suivi {
         boolean eligible() {
             if(!Corrections.valid(current) || current.equals(shown)) return false;
             if(current.replace('’','\'').equals(shown.replace('’','\''))) return false;
+            // Revenir exactement au mot entendu annule une règle, même par simple effacement.
+            if(current.equals(source)) return true;
             // Do not save an abandoned erasure or an appended new word.
             if(!inserted && shown.length()-current.length()>2) return false;
             return deleted || current.length()<=shown.length()+3;

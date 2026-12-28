@@ -102,6 +102,9 @@ final class Apprentissage {
             if(mem.mode()==Memoire.UNE) {
                 mem.oublier(w.source);stored=true;undo("Règle supprimée");return;
             }
+        } else if(Corrections.courant(w.source)) {
+            // Correction ponctuelle : le texte est déjà bon, rien à retenir.
+            hide();return;
         } else if(mem.observer(w.source,w.current)) {
             stored=true;
             Memoire.Paire next=mem.get(w.source);
