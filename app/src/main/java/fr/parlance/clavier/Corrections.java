@@ -1,6 +1,8 @@
 package fr.parlance.clavier;
 
 import java.text.Normalizer;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -24,6 +26,21 @@ final class Corrections {
     static String key(String word) {
         return word == null ? "" : normalize(word.toLowerCase(Locale.FRENCH));
     }
+
+    // Petits mots présents dans presque toutes les phrases : une règle générale y ferait plus d'erreurs
+    // qu'elle n'en corrige (« en » complété une fois en « envie » réécrivait ensuite chaque « en »).
+    private static final HashSet<String> COURANTS = new HashSet<>(Arrays.asList((
+            "le la les un une des du de au aux à ce cet cette ces ça cela ceci "
+            + "je tu il elle on nous vous ils elles me te se moi toi lui eux leur leurs y en "
+            + "mon ma mes ton ta tes son sa ses notre nos votre vos qui que quoi dont où quel quelle quels quelles "
+            + "et ou mais donc or ni car si comme quand dans par pour sur sous avec sans chez vers entre "
+            + "ne pas plus moins très trop bien tout tous toute toutes là ici oui non "
+            + "ai as a avons avez ont avait été être suis es est sommes êtes sont était avoir "
+            + "fait faire va vais vas vont peut peux dit "
+            + "j’ai j’en j’y c’est c’était n’est n’a n’ai s’est d’un d’une l’on l’a qu’il qu’elle qu’on qu’un qu’une "
+            + "m’a t’as t’es s’il d’en n’en m’en t’en s’en l’en qu’en").split(" ")));
+
+    static boolean courant(String word) { return COURANTS.contains(key(word)); }
 
     static boolean valid(String word) {
         if (word == null || word.isEmpty()) return false;

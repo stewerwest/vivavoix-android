@@ -67,7 +67,7 @@ final class ReglagesMemoire {
                 explication.setText("La première correction reste en attente. Répète-la une fois pour l’appliquer aux prochaines transcriptions.");
                 break;
             case Memoire.UNE:
-                explication.setText("Chaque correction d’un mot est retenue pour tes prochaines transcriptions. Touche « Annuler » sur le clavier pour revenir sur cet ajout.");
+                explication.setText("Chaque correction d’un mot est retenue pour tes prochaines transcriptions, sauf les petits mots courants (« en », « les »…). Touche « Annuler » sur le clavier pour revenir sur cet ajout.");
                 break;
         }
         voir.setText("Voir les règles ("+memoire.liste().size()+")");
