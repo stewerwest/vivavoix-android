@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Construit le site de Vivavoix : une page par langue, à la racine de cette branche.
+
+    python outils/construire.py
+
+Textes : outils/textes/*.txt (une langue = « == code|Nom », puis 29 lignes, dans l'ordre de CLES).
+Liens des magasins : outils/liens.json. Vide = « Bientôt » ; rempli = vrai bouton.
+"""
+import json, re, shutil
+from html import escape as e
+from pathlib import Path
+
+ICI = Path(__file__).resolve().parent
+SITE = ICI.parent
+URL = "https://stewerwest.github.io/vivavoix-android/"
+DEPOT = "https://github.com/stewerwest/vivavoix-android"
+CLES = ("titre h1 intro bientot etat francais dictee_t dictee corriger_t corriger duo_t duo exemple vocal_t vocal "
+        "couleurs_t couleurs prive_t prive duo_langues infos android code confidentialite aide probleme "
+        "page traduite langue").split()
+DROITE = {"ar", "he", "fa", "ur", "ug"}
+# Les langues de l'invité dans Duo (Duo.java) et le mot de son bouton (Mots.java).
+PARLER = {"en": "Speak", "bg": "Говори", "cs": "Mluvit", "da": "Tal", "de": "Sprechen", "el": "Μιλήστε", "es": "Hablar",
+          "et": "Räägi", "fi": "Puhu", "hr": "Govori", "hu": "Beszéd", "it": "Parla", "lt": "Kalbėti", "lv": "Runāt",
+          "nl": "Spreken", "pl": "Mów", "pt": "Falar", "ro": "Vorbește", "ru": "Говорить", "sk": "Hovoriť",
+          "sl": "Govori", "sv": "Prata", "uk": "Говорити"}
+# Themes.java : nom, teinte, eau de jour, eau de nuit, rang de l'autre couleur dans Duo.
+THEMES = [("Corail", 25, "#ff9a6b", "#ff6f7d", "#ae3541", "#7a295e", 4), ("Soleil", 75, "#ffd65c", "#ffa94a", "#856000", "#8f4308", 4),
+          ("Algue", 155, "#a5df77", "#4fc894", "#3c7431", "#0f6153", 4), ("Lagon", 200, "#6fe3cf", "#3fbbdc", "#0f7272", "#17527f", 0),
+          ("Océan", 255, "#8cc4ff", "#7f9dff", "#2563b8", "#3b3f9f", 0), ("Crépuscule", 300, "#c3a6ff", "#ff9fc4", "#6742b8", "#93316f", 2),
+          ("Bruyère", 350, "#ffa6cf", "#e592f2", "#a82f6d", "#6b2f91", 4), ("Galet", 260, "#cfd8e3", "#a9b8ca", "#4b5a6d", "#343f50", 0)]
+UNICODES = {
+    "latin": "U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2212",
+    "latin-ext": "U+100-130,U+132-151,U+154-161,U+164-17F,U+192,U+1FC-1FF,U+218-21B,U+237,U+2C7,U+2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3",
+    "cyrillic": "U+400-45F,U+490-491,U+2116", "cyrillic-ext": "U+492-49D,U+4A0-4A5,U+4AE-4AF,U+4D8-4D9",
+    "arabic": "U+60C,U+61B,U+61F,U+621-63A,U+640-656,U+660-671,U+67E,U+686,U+698,U+6A9,U+6AF,U+6CC,U+6F0-6F9",
+    "hebrew": "U+5B0-5BC,U+5BE,U+5C1-5C2,U+5D0-5EA"}
+TRACES = {"micro": "M9,5a3,3 0,0 1,6 0v7a3,3 0,0 1,-6 0z M5,11v1a7,7 0,0 0,14 0v-1 M12,19V22", "valider": "M5,12.5L10,17.5L19,7",
+          "effacer": "M8,5H20Q22,5 22,7V17Q22,19 20,19H8L2,12Z M11,9L17,15 M17,9L11,15", "entree": "M21,5V14H3 M8,9L3,14L8,19",
+          "fermer": "M6,6L18,18 M18,6L6,18"}
+ICONE = ('<svg viewBox="3 3 66 66" aria-hidden="true"><path fill="#FF7354" d="M21,3H51Q69,3 69,21V51Q69,69 51,69H21Q3,69 3,51V21Q3,3 21,3Z"/>'
+         '<path fill="none" stroke="#2B0A04" stroke-linecap="round" stroke-width="5.6" d="M18,32V40 M27,23V49 M36,16V56 M45,26V46 M54,32V40"/></svg>')
+
+
+def trace(nom):
+    return f'<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="{TRACES[nom]}"/></svg>'
+
+
+def vague(crete):
+    """Une houle qui se répète deux fois : décalée de la moitié, elle boucle sans couture."""
+    d = f"M0 40V{crete}" + "".join(f"q75 {-a} 150 0t150 0" for a in (22, 14) * 4) + "V40z"
+    return f'<svg viewBox="0 0 2400 40" preserveAspectRatio="none" aria-hidden="true"><path d="{d}"/></svg>'
+
+
+def lire():
+    langues = {}
+    for fichier in sorted((ICI / "textes").glob("*.txt")):
+        for bloc in re.split(r"^== ", fichier.read_text("utf-8"), flags=re.M)[1:]:
+            tete, *lignes = bloc.strip("\n").split("\n")
+            code, nom = tete.split("|")
+            assert len(lignes) == len(CLES) and all(l.strip() for l in lignes), f"{code} : {len(lignes)} lignes"
+            assert code not in langues, code
+            langues[code] = dict(zip(CLES, lignes), nom=nom)
+    return langues
+
+
+def liste(langues, prefixe, ici=None):
+    return '<ul class="toutes">' + "".join(
+        f'<li><a href="{prefixe}{c}/" lang="{c}" hreflang="{c}"{" aria-current=page" if c == ici else ""}>{t["nom"]}</a></li>'
+        for c, t in langues.items()) + "</ul>"
+
+
+def tete(titre, desc, code, prefixe, langues, adresse):
+    return f"""<!DOCTYPE html>
+<html lang="{code}"{' dir="rtl"' if code in DROITE else ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(titre)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{adresse}">
+<link rel="alternate" hreflang="x-default" href="{URL}">
+{"".join(f'<link rel="alternate" hreflang="{c}" href="{URL}{c}/">' for c in langues)}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Vivavoix">
+<meta property="og:title" content="{e(titre)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{adresse}"><meta property="og:image" content="{URL}partage.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{prefixe}icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefixe}icone.png">
+<link rel="stylesheet" href="{prefixe}site.css">
+"""
+
+
+def page(code, langues, liens):
+    brut = langues[code]
+    t = {k: e(v) for k, v in brut.items()}
+    autre = code if code in PARLER else "en"
+    doc = 'hreflang="fr"'
+    boutons = "".join(
+        f'<a href="{e(liens[cle])}">{nom}</a>' if liens[cle] else f'<span>{nom} <small>{t["bientot"]}</small></span>'
+        for cle, nom in (("google_play", "Google Play"), ("app_store", "App Store")))
+    phrase = "On se retrouve à 18 h devant la gare, j’apporte le dessert."
+    mots = " ".join(f'<i style="--i:{i}">{m}</i>' for i, m in enumerate(phrase.split(" ")))
+    onde = "".join(f'<i style="height:{h}px"></i>' for h in (10, 22, 38, 54, 30, 46, 62, 40, 24, 48, 58, 34, 18, 10, 12, 28, 50, 36, 60, 44, 26, 52, 64, 38, 20, 42, 24, 10))
+    bacs = "".join(
+        f'<button type="button" lang="fr" aria-pressed="{"true" if i == 0 else "false"}" style="--a:{x[2]};--b:{x[3]};--c:{x[4]};--d:{x[5]}"><i></i>{x[0]}</button>'
+        for i, x in enumerate(THEMES))
+    options = "".join(f'<option value="{c}"{" selected" if c == code else ""}>{x["nom"]}</option>' for c, x in langues.items())
+    duo = " ".join(f'<li lang="{c}">{langues[c]["nom"]}</li>' for c in langues if c in PARLER)
+    etat = "" if any(liens.values()) else f'<p class="etat">{t["etat"]}</p>'
+    traduite = "" if code == "fr" else f'<p><a href="{DEPOT}/issues">{t["traduite"]}</a></p>'
+    return tete("Vivavoix – " + brut["titre"], brut["intro"], code, "../", langues, f"{URL}{code}/") + f"""</head>
+<body>
+<header class="haut">
+<div class="eau">{vague(20)}{vague(20)}</div>
+<nav><a class="marque" href="./">{ICONE}Vivavoix</a><select id="langue" aria-label="{t['langue']}">{options}</select></nav>
+<div class="dans">
+<div><h1>{t['h1']}</h1><p class="lead">{t['intro']}</p><div class="magasins">{boutons}</div>{etat}</div>
+<div class="tel" lang="fr" aria-hidden="true"><div class="ecran"><div class="fil"><p>Tu arrives quand ?</p><p class="m">Je pars du travail.</p><p>Super, on mange chez Léa.</p></div>
+<div class="panneau"><div class="tete"><span>Je t’écoute</span><span>0:04</span>{trace('fermer')}</div><p class="dicte">{mots}</p><div class="touches"><span>{trace('effacer')}</span><b>{trace('valider')}Terminé</b><span>{trace('entree')}</span></div></div></div></div>
+</div>
+</header>
+<main>
+<section class="trois bande"><div class="dans">
+<div><div class="vue" lang="fr" aria-hidden="true"><span>Tu peux venir demain ? Oui, vers midi.</span></div><h2 class="h3">{t['dictee_t']}</h2><p>{t['dictee']}</p></div>
+<div><div class="vue" lang="fr" aria-hidden="true"><span>Rendez-vous à la <mark>gare</mark> du Nord.</span></div><h2 class="h3">{t['corriger_t']}</h2><p>{t['corriger']}</p></div>
+<div><div class="vue onde" aria-hidden="true">{onde}</div><h2 class="h3">{t['vocal_t']}</h2><p>{t['vocal']}</p></div>
+</div></section>
+<section class="bande"><div class="dans duo">
+<div class="tel" aria-hidden="true"><div class="ecran face"><div class="moitie" lang="{autre}"><small>{langues[autre]['nom']}</small><p>{e(langues[autre]['exemple'])}</p><div class="parler">{trace('micro')}{PARLER[autre]}</div></div>
+<div class="moitie" lang="fr"><small>Français</small><p>{langues['fr']['exemple']}</p><div class="parler">{trace('micro')}Parler</div></div></div></div>
+<div><h2>{t['duo_t']}</h2><p class="lead">{t['duo']}</p><div class="langues"><h3>{t['duo_langues']}</h3><ul>{duo}</ul></div></div>
+</div></section>
+<section class="couleurs bande"><div class="dans"><h2>{t['couleurs_t']}</h2><p class="lead">{t['couleurs']}</p><div class="bacs">{bacs}</div></div></section>
+<section class="prive bande"><div class="dans"><h2>{t['prive_t']}</h2><p>{t['prive']}</p></div></section>
+<section class="bande"><div class="dans infos"><div><h2>{t['infos']}</h2><p class="lead">{t['francais']}</p></div>
+<dl><div><dt>Android</dt><dd>{t['android']}<br><a {doc} href="{DEPOT}/blob/main/CONFIDENTIALITE.md">{t['confidentialite']}</a><a {doc} href="{DEPOT}/issues">{t['probleme']}</a></dd></div>
+<div><dt>iPhone</dt><dd>{'' if liens['app_store'] else t['bientot'] + '<br>'}<a {doc} href="{DEPOT}/blob/main/iphone/CONFIDENTIALITE.md">{t['confidentialite']}</a><a {doc} href="{DEPOT}/blob/main/iphone/ASSISTANCE.md">{t['aide']}</a></dd></div>
+<div><dt>GitHub</dt><dd><a {doc} href="{DEPOT}">{t['code']}</a> <a href="{DEPOT}/blob/main/LICENSE" hreflang="en">GPL 3.0</a></dd></div></dl>
+</div></section>
+</main>
+<footer><div class="dans">{liste(langues, '../', code)}<p>{t['page']}</p>{traduite}</div></footer>
+<script src="../site.js"></script>
+</body>
+</html>
+"""
+
+
+def choix(langues, prefixe):
+    fr = langues["fr"]
+    codes = json.dumps(list(langues))
+    # Le choix déjà fait d'abord, sinon la première langue du navigateur que le site connaît, sinon l'anglais.
+    script = ("""<script>{const dispo=%s,base=%s,vu=(()=>{try{return localStorage.getItem('langue')}catch{}})();
+const trouve=l=>{l=l.toLowerCase();if(l.startsWith('zh'))return /hant|tw|hk|mo/.test(l)?'zh-Hant':'zh-Hans';
+const c=l.split('-')[0];return {no:'nb',nn:'nb',iw:'he',in:'id',fil:'tl'}[c]||dispo.find(d=>d===c)};
+const but=dispo.includes(vu)?vu:(navigator.languages||[navigator.language]).map(trouve).find(Boolean)||'en';
+location.replace(base+but+'/')}</script>""" % (codes, json.dumps(prefixe)))
+    return tete("Vivavoix – " + fr["titre"], fr["intro"], "fr", prefixe, langues, URL) + script + f"""
+</head>
+<body><main class="choix"><h1 class="marque">{ICONE}Vivavoix</h1>{liste(langues, prefixe)}</main></body>
+</html>
+"""
+
+
+def construire():
+    langues, liens = lire(), json.loads((ICI / "liens.json").read_text("utf-8"))
+    assert all(not l or l.startswith("https://") for l in liens.values()), "liens.json : adresse en https attendue"
+    for dossier in [d for d in SITE.iterdir() if d.is_dir() and (d / "index.html").exists()]:
+        shutil.rmtree(dossier)
+    for code in langues:
+        (SITE / code).mkdir()
+        (SITE / code / "index.html").write_text(page(code, langues, liens), "utf-8")
+    (SITE / "index.html").write_text(choix(langues, "./"), "utf-8")
+    # GitHub sert cette page pour toute adresse inconnue, à n'importe quelle profondeur.
+    (SITE / "404.html").write_text(choix(langues, "/vivavoix-android/").replace("<title>", '<meta name="robots" content="noindex"><title>'), "utf-8")
+    polices = "".join(f"@font-face{{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(polices/rubik-{n}-wght-normal.woff2) format('woff2');unicode-range:{u}}}\n" for n, u in UNICODES.items())
+    (SITE / "site.css").write_text(polices + (ICI / "site.css").read_text("utf-8"), "utf-8")
+    themes = json.dumps([[*x[1:6], x[6]] for x in THEMES])
+    (SITE / "site.js").write_text("""{const T=%s,R=document.documentElement.style;
+const L=document.getElementById('langue');
+const garder=c=>{try{localStorage.setItem('langue',c)}catch{}};
+L.onchange=()=>{garder(L.value);location.href='../'+L.value+'/'};
+document.querySelectorAll('.toutes a').forEach(a=>a.onclick=()=>garder(a.hreflang));
+addEventListener('pageshow',()=>{L.value=document.documentElement.lang});
+const B=[...document.querySelectorAll('.bacs button')];
+B.forEach((b,i)=>b.onclick=()=>{const t=T[i],o=T[t[5]];
+['--h','--j1','--j2','--n1','--n2'].forEach((n,k)=>R.setProperty(n,t[k]));
+['--J1','--J2','--N1','--N2'].forEach((n,k)=>R.setProperty(n,o[k+1]));
+B.forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+""" % themes, "utf-8")
+    (SITE / "icone.svg").write_text(ICONE.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""), "utf-8")
+    (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(f"<url><loc>{URL}{c}/</loc></url>" for c in langues) + "</urlset>\n", "utf-8")
+    (SITE / ".nojekyll").touch()
+    print(len(langues), "langues")
+
+
+if __name__ == "__main__":
+    construire()

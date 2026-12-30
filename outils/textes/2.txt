@@ -1,0 +1,570 @@
+== lv|Latviešu
+Tastatūra, kas raksta to, ko tu saki
+Pasaki, un tas ir uzrakstīts.
+Vivavoix raksta tavā vietā visās tavās lietotnēs. Bez interneta, bez maksas, bez konta un reklāmām.
+Drīzumā
+Vivavoix vēl tiek testēts. Lejupielādes saites šeit atvērsies, kad tas iznāks.
+Vivavoix vispirms ir veidots franču valodai, un tā izvēlnes ir franču valodā.
+Diktēšana
+Teksts parādās, kamēr tu runā, pēc tam to pārlasa un saliek pieturzīmes.
+Labo ar balsi
+Pieskaries vārdam, lai to pateiktu vēlreiz vai izdzēstu.
+Duo, tulks diviem
+Noliec tālruni starp jums. Katrs runā savā valodā; Duo tulko un pasaka to skaļi.
+Galdiņu diviem, lūdzu.
+Tulkota balss ziņa
+Ieraksti ziņu franču valodā un nosūti to citā valodā.
+Astoņas krāsas
+Gaišs vai tumšs. Pieskaries krāsai, lai to izmēģinātu šeit.
+Tava balss paliek tavā tālrunī
+Skaņa tiek pārvērsta tekstā tavā tālrunī un nekad netiek sūtīta. Bez apmeklējuma mērīšanas. Internets vajadzīgs tikai valodu lejupielādei, kad tu to lūdz.
+Duo tulko starp franču valodu un šīm valodām
+Noderīgi zināt
+Android 8.0 vai jaunāks; Android 10 visām Duo valodām
+Brīvs pirmkods
+Privātums
+Palīdzība
+Ziņot par problēmu
+Šī lapa neizmanto sīkdatnes un nemēra apmeklējumu.
+Lapa tulkota automātiski. Atradi kļūdu? Paziņo mums.
+Valoda
+== lt|Lietuvių
+Klaviatūra, kuri rašo tai, ką sakai
+Pasakyk, ir jau parašyta.
+„Vivavoix“ rašo už tave visose tavo programėlėse. Be interneto, nemokamai, be paskyros ir reklamų.
+Netrukus
+„Vivavoix“ dar bandoma. Atsisiuntimo nuorodos čia atsivers, kai ji bus išleista.
+„Vivavoix“ pirmiausia sukurta prancūzų kalbai, o jos meniu yra prancūzų kalba.
+Diktavimas
+Tekstas rodomas tau kalbant, paskui peržiūrimas ir sudedami skyrybos ženklai.
+Taisyk balsu
+Paliesk žodį, kad pasakytum jį iš naujo arba ištrintum.
+Duo – vertėjas dviem
+Padėk telefoną tarp jūsų. Kiekvienas kalba savo kalba; Duo išverčia ir pasako garsiai.
+Staliuką dviem, prašau.
+Išversta balso žinutė
+Įrašyk žinutę prancūziškai ir išsiųsk ją kita kalba.
+Aštuonios spalvos
+Šviesiai arba tamsiai. Paliesk spalvą, kad ją čia išbandytum.
+Tavo balsas lieka tavo telefone
+Garsas paverčiamas tekstu tavo telefone ir niekada nesiunčiamas. Lankomumas nematuojamas. Internetas naudojamas tik kalboms atsisiųsti, kai to paprašai.
+Duo verčia tarp prancūzų ir šių kalbų
+Naudinga žinoti
+„Android“ 8.0 arba naujesnė; „Android“ 10 visoms Duo kalboms
+Laisvas pirminis kodas
+Privatumas
+Pagalba
+Pranešti apie problemą
+Šis puslapis nenaudoja slapukų ir nematuoja lankomumo.
+Puslapis išverstas automatiškai. Radai klaidą? Pranešk mums.
+Kalba
+== pl|Polski
+Klawiatura, która pisze to, co mówisz
+Mówisz i jest napisane.
+Vivavoix pisze za ciebie we wszystkich aplikacjach. Offline, za darmo, bez konta i bez reklam.
+Wkrótce
+Vivavoix jest jeszcze testowany. Linki do pobrania pojawią się tutaj po premierze.
+Vivavoix powstał przede wszystkim z myślą o języku francuskim, a jego menu jest po francusku.
+Dyktowanie
+Tekst pojawia się, gdy mówisz, a potem jest sprawdzany i dostaje interpunkcję.
+Poprawianie głosem
+Dotknij słowa, aby powiedzieć je jeszcze raz albo usunąć.
+Duo, tłumacz dla dwojga
+Połóż telefon między wami. Każdy mówi w swoim języku, a Duo tłumaczy i mówi to na głos.
+Stolik dla dwojga, proszę.
+Przetłumaczona wiadomość głosowa
+Nagraj wiadomość po francusku i wyślij ją w innym języku.
+Osiem kolorów
+Jasny albo ciemny. Dotknij koloru, aby wypróbować go tutaj.
+Twój głos zostaje w twoim telefonie
+Dźwięk jest zamieniany na tekst w telefonie i nigdy nie jest wysyłany. Bez statystyk odwiedzin. Internet służy tylko do pobierania języków, kiedy o to poprosisz.
+Duo tłumaczy między francuskim a tymi językami
+Warto wiedzieć
+Android 8.0 lub nowszy; Android 10 dla wszystkich języków Duo
+Wolny kod źródłowy
+Prywatność
+Pomoc
+Zgłoś problem
+Ta strona nie używa plików cookie ani statystyk odwiedzin.
+Strona przetłumaczona automatycznie. Widzisz błąd? Zgłoś go.
+Język
+== cs|Čeština
+Klávesnice, která píše, co říkáš
+Řekni to a je to napsané.
+Vivavoix píše za tebe ve všech aplikacích. Offline, zdarma, bez účtu a bez reklam.
+Již brzy
+Vivavoix se ještě testuje. Odkazy ke stažení se tu otevřou po vydání.
+Vivavoix je určen především pro francouzštinu a jeho nabídky jsou ve francouzštině.
+Diktování
+Text se zobrazuje, když mluvíš, pak se zkontroluje a doplní se interpunkce.
+Opravy hlasem
+Klepni na slovo a řekni ho znovu, nebo ho smaž.
+Duo, tlumočník pro dva
+Polož telefon mezi vás. Každý mluví svým jazykem, Duo překládá a říká to nahlas.
+Stůl pro dva, prosím.
+Přeložená hlasová zpráva
+Nahraj zprávu ve francouzštině a pošli ji v jiném jazyce.
+Osm barev
+Světlé nebo tmavé. Klepni na barvu a vyzkoušej ji tady.
+Tvůj hlas zůstává v tvém telefonu
+Zvuk se převádí na text v tvém telefonu a nikdy se neodesílá. Žádné měření návštěvnosti. Internet slouží jen ke stažení jazyků, když o to požádáš.
+Duo překládá mezi francouzštinou a těmito jazyky
+Dobré vědět
+Android 8.0 nebo novější; Android 10 pro všechny jazyky Duo
+Svobodný zdrojový kód
+Soukromí
+Podpora
+Nahlásit problém
+Tato stránka nepoužívá cookies ani měření návštěvnosti.
+Stránka byla přeložena automaticky. Našel se tu omyl? Dej nám vědět.
+Jazyk
+== sk|Slovenčina
+Klávesnica, ktorá píše, čo hovoríš
+Povedz to a je to napísané.
+Vivavoix píše za teba vo všetkých aplikáciách. Offline, zadarmo, bez účtu a bez reklám.
+Už čoskoro
+Vivavoix sa ešte testuje. Odkazy na stiahnutie sa tu otvoria po vydaní.
+Vivavoix je určený predovšetkým pre francúzštinu a jeho ponuky sú vo francúzštine.
+Diktovanie
+Text sa zobrazuje, keď hovoríš, potom sa skontroluje a doplní sa interpunkcia.
+Opravy hlasom
+Ťukni na slovo a povedz ho znova alebo ho vymaž.
+Duo, tlmočník pre dvoch
+Polož telefón medzi vás. Každý hovorí svojím jazykom, Duo prekladá a hovorí to nahlas.
+Stôl pre dvoch, prosím.
+Preložená hlasová správa
+Nahraj správu vo francúzštine a pošli ju v inom jazyku.
+Osem farieb
+Svetlé alebo tmavé. Ťukni na farbu a vyskúšaj ju tu.
+Tvoj hlas zostáva v tvojom telefóne
+Zvuk sa mení na text v tvojom telefóne a nikdy sa neodosiela. Žiadne meranie návštevnosti. Internet slúži len na sťahovanie jazykov, keď o to požiadaš.
+Duo prekladá medzi francúzštinou a týmito jazykmi
+Dobré vedieť
+Android 8.0 alebo novší; Android 10 pre všetky jazyky Duo
+Slobodný zdrojový kód
+Súkromie
+Podpora
+Nahlásiť problém
+Táto stránka nepoužíva cookies ani meranie návštevnosti.
+Stránka bola preložená automaticky. Je tu chyba? Daj nám vedieť.
+Jazyk
+== sl|Slovenščina
+Tipkovnica, ki zapiše, kar poveš
+Povej in je zapisano.
+Vivavoix piše namesto tebe v vseh tvojih aplikacijah. Brez povezave, brezplačno, brez računa in oglasov.
+Kmalu
+Vivavoix je še v preizkušanju. Povezave za prenos se bodo tu odprle ob izidu.
+Vivavoix je namenjen predvsem francoščini in njegovi meniji so v francoščini.
+Narekovanje
+Besedilo se izpisuje, ko govoriš, nato se pregleda in opremi z ločili.
+Popravljanje z glasom
+Dotakni se besede, da jo poveš znova ali izbrišeš.
+Duo, tolmač za dva
+Položi telefon med vaju. Vsak govori svoj jezik, Duo prevede in pove na glas.
+Mizo za dva, prosim.
+Prevedeno glasovno sporočilo
+Posnemi sporočilo v francoščini in ga pošlji v drugem jeziku.
+Osem barv
+Svetlo ali temno. Dotakni se barve, da jo preizkusiš tukaj.
+Tvoj glas ostane v tvojem telefonu
+Zvok se v telefonu pretvori v besedilo in se nikoli ne pošlje. Brez merjenja obiska. Internet je potreben samo za prenos jezikov, ko to želiš.
+Duo prevaja med francoščino in temi jeziki
+Dobro je vedeti
+Android 8.0 ali novejši; Android 10 za vse jezike Duo
+Prosta izvorna koda
+Zasebnost
+Pomoč
+Prijavi težavo
+Ta stran ne uporablja piškotkov in ne meri obiska.
+Stran je prevedena samodejno. Je kje napaka? Sporoči nam.
+Jezik
+== hr|Hrvatski
+Tipkovnica koja piše ono što kažeš
+Reci i napisano je.
+Vivavoix piše umjesto tebe u svim tvojim aplikacijama. Izvan mreže, besplatno, bez računa i oglasa.
+Uskoro
+Vivavoix se još testira. Poveznice za preuzimanje otvorit će se ovdje kad izađe.
+Vivavoix je zamišljen prije svega za francuski, a izbornici su mu na francuskom.
+Diktiranje
+Tekst se pojavljuje dok govoriš, zatim se pregledava i dodaju se interpunkcijski znakovi.
+Ispravljanje glasom
+Dodirni riječ da je ponovno izgovoriš ili izbrišeš.
+Duo, tumač za dvoje
+Stavi telefon između vas. Svatko govori svoj jezik, Duo prevodi i izgovara naglas.
+Stol za dvoje, molim.
+Prevedena glasovna poruka
+Snimi poruku na francuskom i pošalji je na drugom jeziku.
+Osam boja
+Svijetlo ili tamno. Dodirni boju da je isprobaš ovdje.
+Tvoj glas ostaje na tvom telefonu
+Zvuk se pretvara u tekst na tvom telefonu i nikad se ne šalje. Bez mjerenja posjećenosti. Internet služi samo za preuzimanje jezika, kad to zatražiš.
+Duo prevodi između francuskog i ovih jezika
+Dobro je znati
+Android 8.0 ili noviji; Android 10 za sve jezike Dua
+Slobodan izvorni kod
+Privatnost
+Podrška
+Prijavi problem
+Ova stranica ne koristi kolačiće ni mjerenje posjećenosti.
+Stranica je automatski prevedena. Ima li pogreške? Javi nam.
+Jezik
+== bs|Bosanski
+Tastatura koja piše ono što kažeš
+Reci i napisano je.
+Vivavoix piše umjesto tebe u svim tvojim aplikacijama. Bez interneta, besplatno, bez računa i reklama.
+Uskoro
+Vivavoix se još testira. Linkovi za preuzimanje otvorit će se ovdje kad izađe.
+Vivavoix je zamišljen prije svega za francuski, a meniji su mu na francuskom.
+Diktiranje
+Tekst se pojavljuje dok govoriš, zatim se pregleda i doda se interpunkcija.
+Ispravljanje glasom
+Dodirni riječ da je ponovo izgovoriš ili izbrišeš.
+Duo, tumač za dvoje
+Stavi telefon između vas. Svako govori svoj jezik, Duo prevodi i izgovara naglas.
+Sto za dvoje, molim.
+Prevedena glasovna poruka
+Snimi poruku na francuskom i pošalji je na drugom jeziku.
+Osam boja
+Svijetlo ili tamno. Dodirni boju da je isprobaš ovdje.
+Tvoj glas ostaje na tvom telefonu
+Zvuk se pretvara u tekst na tvom telefonu i nikad se ne šalje. Bez mjerenja posjećenosti. Internet služi samo za preuzimanje jezika, kad to zatražiš.
+Duo prevodi između francuskog i ovih jezika
+Dobro je znati
+Android 8.0 ili noviji; Android 10 za sve jezike Dua
+Slobodan izvorni kod
+Privatnost
+Podrška
+Prijavi problem
+Ova stranica ne koristi kolačiće ni mjerenje posjećenosti.
+Stranica je automatski prevedena. Ima li greške? Javi nam.
+Jezik
+== sr|Српски
+Тастатура која пише оно што кажеш
+Реци и написано је.
+Vivavoix пише уместо тебе у свим твојим апликацијама. Без интернета, бесплатно, без налога и реклама.
+Ускоро
+Vivavoix се још тестира. Линкови за преузимање отвориће се овде када изађе.
+Vivavoix је замишљен пре свега за француски, а менији су му на француском.
+Диктирање
+Текст се појављује док говориш, затим се прегледа и додаје се интерпункција.
+Исправљање гласом
+Додирни реч да је поново изговориш или избришеш.
+Duo, тумач за двоје
+Стави телефон између вас. Свако говори свој језик, Duo преводи и изговара наглас.
+Сто за двоје, молим.
+Преведена гласовна порука
+Сними поруку на француском и пошаљи је на другом језику.
+Осам боја
+Светло или тамно. Додирни боју да је испробаш овде.
+Твој глас остаје на твом телефону
+Звук се претвара у текст на твом телефону и никада се не шаље. Без мерења посећености. Интернет служи само за преузимање језика, када то затражиш.
+Duo преводи између француског и ових језика
+Добро је знати
+Android 8.0 или новији; Android 10 за све језике Duo
+Слободан изворни код
+Приватност
+Подршка
+Пријави проблем
+Ова страница не користи колачиће ни мерење посећености.
+Страница је аутоматски преведена. Има ли грешке? Јави нам.
+Језик
+== bg|Български
+Клавиатурата, която пише това, което казваш
+Кажи го и е написано.
+Vivavoix пише вместо теб във всичките ти приложения. Офлайн, безплатно, без профил и без реклами.
+Очаквай скоро
+Vivavoix все още се изпробва. Връзките за изтегляне ще се отворят тук, когато излезе.
+Vivavoix е създаден най-вече за френски и менютата му са на френски.
+Диктовка
+Текстът се появява, докато говориш, после се преглежда и се добавя пунктуация.
+Поправяне с глас
+Докосни дума, за да я кажеш отново или да я изтриеш.
+Duo, преводачът за двама
+Сложи телефона помежду ви. Всеки говори своя език, Duo превежда и го казва на глас.
+Маса за двама, моля.
+Преведено гласово съобщение
+Запиши съобщение на френски и го изпрати на друг език.
+Осем цвята
+Светло или тъмно. Докосни цвят, за да го пробваш тук.
+Гласът ти остава в телефона ти
+Звукът се превръща в текст в телефона ти и никога не се изпраща. Без измерване на посещенията. Интернет служи само за изтегляне на езици, когато го поискаш.
+Duo превежда между френски и тези езици
+Полезно да знаеш
+Android 8.0 или по-нов; Android 10 за всички езици на Duo
+Свободен изходен код
+Поверителност
+Помощ
+Съобщи за проблем
+Тази страница не използва бисквитки и не измерва посещенията.
+Страницата е преведена автоматично. Има грешка? Пиши ни.
+Език
+== ru|Русский
+Клавиатура, которая пишет то, что ты говоришь
+Скажи — и готово.
+Vivavoix пишет за тебя во всех приложениях. Без интернета, бесплатно, без аккаунта и рекламы.
+Скоро
+Vivavoix ещё тестируется. Ссылки для загрузки появятся здесь после выхода.
+Vivavoix создан прежде всего для французского языка, и его меню на французском.
+Диктовка
+Текст появляется, пока ты говоришь, а затем проверяется и получает знаки препинания.
+Исправление голосом
+Коснись слова, чтобы сказать его заново или удалить.
+Duo — переводчик для двоих
+Положи телефон между вами. Каждый говорит на своём языке, а Duo переводит и произносит вслух.
+Столик на двоих, пожалуйста.
+Переведённое голосовое сообщение
+Запиши сообщение на французском и отправь его на другом языке.
+Восемь цветов
+Светлые или тёмные. Коснись цвета, чтобы попробовать его здесь.
+Твой голос остаётся в твоём телефоне
+Звук превращается в текст прямо в телефоне и никуда не отправляется. Никакой статистики посещений. Интернет нужен только для загрузки языков, когда ты об этом просишь.
+Duo переводит между французским и этими языками
+Полезно знать
+Android 8.0 или новее; Android 10 для всех языков Duo
+Свободный исходный код
+Конфиденциальность
+Поддержка
+Сообщить о проблеме
+Эта страница не использует cookie и статистику посещений.
+Страница переведена автоматически. Есть ошибка? Сообщи нам.
+Язык
+== uk|Українська
+Клавіатура, яка пише те, що ти кажеш
+Скажи — і вже написано.
+Vivavoix пише за тебе в усіх застосунках. Без інтернету, безкоштовно, без облікового запису й реклами.
+Незабаром
+Vivavoix ще тестується. Посилання для завантаження відкриються тут після виходу.
+Vivavoix створено насамперед для французької мови, і його меню французькою.
+Диктування
+Текст з’являється, поки ти говориш, а потім перевіряється й отримує розділові знаки.
+Виправлення голосом
+Торкнися слова, щоб сказати його ще раз або видалити.
+Duo — перекладач для двох
+Поклади телефон між вами. Кожен говорить своєю мовою, а Duo перекладає і промовляє вголос.
+Столик на двох, будь ласка.
+Перекладене голосове повідомлення
+Запиши повідомлення французькою та надішли його іншою мовою.
+Вісім кольорів
+Світлі або темні. Торкнися кольору, щоб спробувати його тут.
+Твій голос залишається у твоєму телефоні
+Звук перетворюється на текст у твоєму телефоні й ніколи не надсилається. Жодної статистики відвідувань. Інтернет потрібен лише для завантаження мов, коли ти про це просиш.
+Duo перекладає між французькою та цими мовами
+Корисно знати
+Android 8.0 або новіший; Android 10 для всіх мов Duo
+Вільний вихідний код
+Конфіденційність
+Підтримка
+Повідомити про проблему
+Ця сторінка не використовує файли cookie та статистику відвідувань.
+Сторінку перекладено автоматично. Є помилка? Повідом нас.
+Мова
+== be|Беларуская
+Клавіятура, якая піша тое, што ты кажаш
+Скажы — і ўжо напісана.
+Vivavoix піша за цябе ва ўсіх праграмах. Без інтэрнэту, бясплатна, без уліковага запісу і рэкламы.
+Хутка
+Vivavoix яшчэ выпрабоўваецца. Спасылкі для спампоўкі адкрыюцца тут пасля выхаду.
+Vivavoix створаны найперш для французскай мовы, і яго меню на французскай.
+Дыктоўка
+Тэкст з’яўляецца, пакуль ты гаворыш, потым правяраецца і атрымлівае знакі прыпынку.
+Выпраўленне голасам
+Дакраніся да слова, каб сказаць яго зноў або выдаліць.
+Duo — перакладчык для дваіх
+Пакладзі тэлефон паміж вамі. Кожны гаворыць на сваёй мове, а Duo перакладае і прамаўляе ўслых.
+Столік на дваіх, калі ласка.
+Перакладзенае галасавое паведамленне
+Запішы паведамленне па-французску і адпраў яго на іншай мове.
+Восем колераў
+Светлыя або цёмныя. Дакраніся да колеру, каб паспрабаваць яго тут.
+Твой голас застаецца ў тваім тэлефоне
+Гук ператвараецца ў тэкст у тваім тэлефоне і ніколі не адпраўляецца. Ніякай статыстыкі наведванняў. Інтэрнэт патрэбны толькі для спампоўкі моў, калі ты пра гэта просіш.
+Duo перакладае паміж французскай і гэтымі мовамі
+Карысна ведаць
+Android 8.0 або навейшы; Android 10 для ўсіх моў Duo
+Свабодны зыходны код
+Прыватнасць
+Падтрымка
+Паведаміць пра праблему
+Гэтая старонка не выкарыстоўвае cookie і статыстыку наведванняў.
+Старонка перакладзена аўтаматычна. Ёсць памылка? Паведамі нам.
+Мова
+== el|Ελληνικά
+Το πληκτρολόγιο που γράφει ό,τι λες
+Πες το και γράφτηκε.
+Το Vivavoix γράφει για σένα σε όλες τις εφαρμογές σου. Χωρίς σύνδεση, δωρεάν, χωρίς λογαριασμό και διαφημίσεις.
+Σύντομα
+Το Vivavoix δοκιμάζεται ακόμη. Οι σύνδεσμοι λήψης θα ανοίξουν εδώ όταν κυκλοφορήσει.
+Το Vivavoix έχει σχεδιαστεί πρώτα για τα γαλλικά και τα μενού του είναι στα γαλλικά.
+Υπαγόρευση
+Το κείμενο εμφανίζεται όσο μιλάς, έπειτα ελέγχεται και μπαίνουν τα σημεία στίξης.
+Διόρθωση με τη φωνή
+Άγγιξε μια λέξη για να την ξαναπείς ή να τη διαγράψεις.
+Duo, ο διερμηνέας για δύο
+Βάλε το τηλέφωνο ανάμεσά σας. Ο καθένας μιλά τη γλώσσα του, το Duo μεταφράζει και το λέει δυνατά.
+Ένα τραπέζι για δύο, παρακαλώ.
+Μεταφρασμένο φωνητικό μήνυμα
+Ηχογράφησε ένα μήνυμα στα γαλλικά και στείλε το σε άλλη γλώσσα.
+Οκτώ χρώματα
+Φωτεινό ή σκούρο. Άγγιξε ένα χρώμα για να το δοκιμάσεις εδώ.
+Η φωνή σου μένει στο τηλέφωνό σου
+Ο ήχος μετατρέπεται σε κείμενο στο τηλέφωνό σου και δεν αποστέλλεται ποτέ. Χωρίς στατιστικά επισκεψιμότητας. Το διαδίκτυο χρησιμεύει μόνο για τη λήψη γλωσσών, όταν το ζητάς.
+Το Duo μεταφράζει μεταξύ γαλλικών και αυτών των γλωσσών
+Χρήσιμες πληροφορίες
+Android 8.0 ή νεότερο· Android 10 για όλες τις γλώσσες του Duo
+Ελεύθερος πηγαίος κώδικας
+Απόρρητο
+Υποστήριξη
+Αναφορά προβλήματος
+Αυτή η σελίδα δεν χρησιμοποιεί cookies ούτε στατιστικά επισκεψιμότητας.
+Η σελίδα μεταφράστηκε αυτόματα. Βρήκες λάθος; Πες το μας.
+Γλώσσα
+== hu|Magyar
+A billentyűzet, amely leírja, amit mondasz
+Mondd ki, és már le is van írva.
+A Vivavoix helyetted ír minden alkalmazásodban. Internet nélkül, ingyen, fiók és reklám nélkül.
+Hamarosan
+A Vivavoix még tesztelés alatt áll. A letöltési linkek itt nyílnak meg, amikor megjelenik.
+A Vivavoix elsősorban a francia nyelvhez készült, és a menüi franciául vannak.
+Diktálás
+A szöveg beszéd közben jelenik meg, majd átnézi és központozza.
+Javítás hanggal
+Érints meg egy szót, hogy újra kimondd vagy töröld.
+Duo, a kétszemélyes tolmács
+Tedd a telefont kettőtök közé. Mindenki a saját nyelvén beszél, a Duo lefordítja és hangosan kimondja.
+Két személyre kérek asztalt.
+Lefordított hangüzenet
+Vegyél fel egy üzenetet franciául, és küldd el más nyelven.
+Nyolc szín
+Világos vagy sötét. Érints meg egy színt, és próbáld ki itt.
+A hangod a telefonodon marad
+A hang a telefonodon alakul szöveggé, és soha nem kerül elküldésre. Nincs látogatottságmérés. Az internet csak nyelvek letöltésére kell, amikor te kéred.
+A Duo a francia és ezek között a nyelvek között fordít
+Jó tudni
+Android 8.0 vagy újabb; a Duo összes nyelvéhez Android 10
+Szabad forráskód
+Adatvédelem
+Segítség
+Hiba bejelentése
+Ez az oldal nem használ sütiket és nem méri a látogatottságot.
+Az oldal automatikus fordítás. Hibát találtál? Jelezd nekünk.
+Nyelv
+== sq|Shqip
+Tastiera që shkruan atë që thua
+Thuaje dhe është shkruar.
+Vivavoix shkruan për ty në të gjitha aplikacionet. Pa internet, falas, pa llogari dhe pa reklama.
+Së shpejti
+Vivavoix është ende në provë. Lidhjet e shkarkimit do të hapen këtu kur të dalë.
+Vivavoix është menduar para së gjithash për frëngjishten dhe menytë i ka në frëngjisht.
+Diktim
+Teksti shfaqet ndërsa flet, pastaj rilexohet dhe i vihen shenjat e pikësimit.
+Korrigjo me zë
+Prek një fjalë për ta thënë përsëri ose për ta fshirë.
+Duo, përkthyesi për dy veta
+Vendose telefonin mes jush. Secili flet gjuhën e vet, Duo përkthen dhe e thotë me zë të lartë.
+Një tavolinë për dy, ju lutem.
+Mesazh zanor i përkthyer
+Regjistro një mesazh në frëngjisht dhe dërgoje në një gjuhë tjetër.
+Tetë ngjyra
+E çelët ose e errët. Prek një ngjyrë për ta provuar këtu.
+Zëri yt mbetet në telefonin tënd
+Zëri kthehet në tekst në telefonin tënd dhe nuk dërgohet kurrë. Pa matje të vizitave. Interneti shërben vetëm për të shkarkuar gjuhë, kur e kërkon ti.
+Duo përkthen midis frëngjishtes dhe këtyre gjuhëve
+Mirë të dihet
+Android 8.0 ose më i ri; Android 10 për të gjitha gjuhët e Duo
+Kod burimor i lirë
+Privatësia
+Ndihmë
+Njofto një problem
+Kjo faqe nuk përdor cookie dhe nuk mat vizitat.
+Faqe e përkthyer automatikisht. Gjete një gabim? Na njofto.
+Gjuha
+== mt|Malti
+It-tastiera li tikteb dak li tgħid
+Għidha, u nkitbet.
+Vivavoix jikteb għalik fl-applikazzjonijiet kollha tiegħek. Mingħajr internet, b’xejn, mingħajr kont u mingħajr reklami.
+Dalwaqt
+Vivavoix għadu qed jiġi ttestjat. Il-links biex tniżżlu jinfetħu hawn meta joħroġ.
+Vivavoix huwa maħsub l-ewwel għall-Franċiż, u l-menus tiegħu huma bil-Franċiż.
+Dettatura
+It-test jidher waqt li titkellem, imbagħad jiġi rivedut u jingħata l-punteġġjatura.
+Ikkoreġi bil-vuċi
+Miss kelma biex terġa’ tgħidha jew tħassarha.
+Duo, l-interpretu għal tnejn
+Poġġi t-telefon bejnietkom. Kull wieħed jitkellem bil-lingwa tiegħu; Duo jittraduċi u jgħidha b’leħen għoli.
+Mejda għal tnejn, jekk jogħġbok.
+Messaġġ bil-vuċi tradott
+Irrekordja messaġġ bil-Franċiż u ibagħtu b’lingwa oħra.
+Tmien kuluri
+Ċar jew skur. Miss kulur biex tipprovah hawn.
+Leħnek jibqa’ fit-telefon tiegħek
+Il-ħoss jinbidel f’test fit-telefon tiegħek u qatt ma jintbagħat. L-ebda kejl tal-udjenza. L-internet jintuża biss biex tniżżel il-lingwi, meta titlob int.
+Duo jittraduċi bejn il-Franċiż u dawn il-lingwi
+Tajjeb li tkun taf
+Android 8.0 jew aktar ġdid; Android 10 għal-lingwi kollha ta’ Duo
+Kodiċi sors ħieles
+Privatezza
+Għajnuna
+Irrapporta problema
+Din il-paġna ma tużax cookies u ma tkejjilx l-udjenza.
+Paġna tradotta awtomatikament. Sibt żball? Għidilna.
+Lingwa
+== tr|Türkçe
+Söylediğini yazan klavye
+Söyle, yazılsın.
+Vivavoix bütün uygulamalarında senin yerine yazar. Çevrimdışı, ücretsiz, hesapsız ve reklamsız.
+Yakında
+Vivavoix hâlâ deneme aşamasında. İndirme bağlantıları, uygulama çıkınca burada açılacak.
+Vivavoix öncelikle Fransızca için tasarlandı ve menüleri Fransızca.
+Dikte
+Metin sen konuşurken görünür, ardından gözden geçirilir ve noktalaması yapılır.
+Sesle düzeltme
+Yeniden söylemek veya silmek için bir kelimeye dokun.
+Duo, iki kişilik tercüman
+Telefonu aranıza koy. Herkes kendi dilini konuşur; Duo çevirir ve yüksek sesle söyler.
+İki kişilik bir masa, lütfen.
+Çevrilmiş sesli mesaj
+Fransızca bir mesaj kaydet ve başka bir dilde gönder.
+Sekiz renk
+Açık veya koyu. Burada denemek için bir renge dokun.
+Sesin telefonunda kalır
+Ses telefonunda metne dönüştürülür ve asla gönderilmez. Ziyaret ölçümü yok. İnternet yalnızca sen istediğinde dil indirmek için kullanılır.
+Duo, Fransızca ile bu diller arasında çeviri yapar
+Bilmekte fayda var
+Android 8.0 veya üstü; Duo’nun bütün dilleri için Android 10
+Özgür kaynak kodu
+Gizlilik
+Destek
+Sorun bildir
+Bu sayfa çerez veya ziyaret ölçümü kullanmaz.
+Bu sayfa otomatik olarak çevrildi. Hata mı var? Bize bildir.
+Dil
+== az|Azərbaycanca
+Dediyini yazan klaviatura
+De, yazılsın.
+Vivavoix bütün tətbiqlərində sənin yerinə yazır. İnternetsiz, pulsuz, hesabsız və reklamsız.
+Tezliklə
+Vivavoix hələ sınaqdadır. Yükləmə keçidləri tətbiq çıxanda burada açılacaq.
+Vivavoix ilk növbədə fransız dili üçün hazırlanıb və menyuları fransızcadır.
+Diktə
+Mətn sən danışarkən görünür, sonra yoxlanılır və durğu işarələri qoyulur.
+Səslə düzəliş
+Yenidən demək və ya silmək üçün sözə toxun.
+Duo, iki nəfərlik tərcüməçi
+Telefonu aranıza qoy. Hər kəs öz dilində danışır, Duo tərcümə edir və ucadan deyir.
+İki nəfərlik masa, zəhmət olmasa.
+Tərcümə olunmuş səsli mesaj
+Fransızca səsli mesaj yaz və onu başqa dildə göndər.
+Səkkiz rəng
+Açıq və ya tünd. Burada sınamaq üçün rəngə toxun.
+Səsin telefonunda qalır
+Səs telefonunda mətnə çevrilir və heç vaxt göndərilmir. Ziyarət statistikası yoxdur. İnternet yalnız sən istəyəndə dilləri yükləmək üçün lazımdır.
+Duo fransız dili ilə bu dillər arasında tərcümə edir
+Bilmək faydalıdır
+Android 8.0 və ya daha yeni; Duo-nun bütün dilləri üçün Android 10
+Azad mənbə kodu
+Məxfilik
+Dəstək
+Problem bildir
+Bu səhifə kuki və ziyarət statistikası istifadə etmir.
+Səhifə avtomatik tərcümə olunub. Səhv var? Bizə bildir.
+Dil
