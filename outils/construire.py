@@ -7,6 +7,7 @@ Textes : outils/textes/*.txt (une langue = « == code|Nom », puis 29 lignes, da
 Liens des magasins : outils/liens.json. Vide = « Bientôt » ; rempli = vrai bouton.
 """
 import json, re
+from hashlib import sha256
 from html import escape as e
 from pathlib import Path
 
@@ -48,6 +49,10 @@ FENETRES = '<svg class="w" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h
 ICONE = ('<svg viewBox="3 3 66 66" aria-hidden="true"><path fill="#FF7354" d="M21,3H51Q69,3 69,21V51Q69,69 51,69H21Q3,69 3,51V21Q3,3 21,3Z"/>'
          '<path fill="none" stroke="#2B0A04" stroke-linecap="round" stroke-width="5.6" d="M18,32V40"/>'
          + "".join(f'<path fill="none" stroke="#2B0A04" stroke-linecap="round" stroke-width="5.6" d="{d}"/>' for d in ("M27,23V49", "M36,16V56", "M45,26V46", "M54,32V40")) + "</svg>")
+
+
+# Change avec le style ou le script : le navigateur ne garde pas une ancienne version.
+VERSION = sha256((ICI / "site.css").read_bytes() + (ICI / "site.js").read_bytes()).hexdigest()[:8]
 
 
 def trace(nom):
@@ -93,7 +98,7 @@ def tete(titre, desc, code, prefixe, langues, adresse):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{prefixe}icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefixe}icone.png">
-<link rel="stylesheet" href="{prefixe}site.css">
+<link rel="stylesheet" href="{prefixe}site.css?{VERSION}">
 """
 
 
@@ -154,7 +159,7 @@ def page(code, langues, liens):
 </div></section>
 </main>
 <footer><div class="dans">{liste(langues, '../', code)}<p>{t['page']}</p>{traduite}</div></footer>
-<script src="../site.js"></script>
+<script src="../site.js?{VERSION}"></script>
 </body>
 </html>
 """
