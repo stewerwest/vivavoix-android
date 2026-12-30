@@ -429,8 +429,12 @@ final class Direct {
                             if(draft.isEmpty()) return Preuve.sansTemoin(text);
                         }
                         text=Preuve.reponse(text,draft);
-                        if(size<=RATE*7 && Accord.revoirDebut(text,draft) && !cancelled.getAsBoolean()) {
-                            text=verifierDebut(text,deadline);
+                        if(!cancelled.getAsBoolean()) {
+                            // Mesuré avec Parakeet seulement (gain) : Canary garde son comportement.
+                            if(gain && Accord.decroche(text,draft))
+                                text=Accord.plusProche(text,Preuve.reponse(relire(deadline),draft),draft);
+                            else if(size<=RATE*7 && Accord.revoirDebut(text,draft))
+                                text=Accord.arbitrer(text,draft,relire(deadline));
                         }
                         return accord==null ? text : accord.corrige(text,draft);
                     } catch(TimeoutException stillWorking) { /* allow cancellation */ }
@@ -442,18 +446,19 @@ final class Direct {
             return "";
         }
 
-        private String verifierDebut(String texte,long limite) {
-            if(limite-SystemClock.elapsedRealtime()<400) return texte;
+        /** Seconde lecture, avec une marge de silence. Vide si le délai initial ne la permet pas. */
+        private String relire(long limite) {
+            if(limite-SystemClock.elapsedRealtime()<400) return "";
             Future<String> essai=submitReview(true);
             try {
                 while(!cancelled.getAsBoolean() && SystemClock.elapsedRealtime()<limite) {
-                    try {return Accord.arbitrer(texte,draft,essai.get(60,TimeUnit.MILLISECONDS));}
+                    try {return essai.get(60,TimeUnit.MILLISECONDS);}
                     catch(TimeoutException enCours) { /* garder le délai initial */ }
                 }
             } catch(InterruptedException ex) { Thread.currentThread().interrupt(); }
               catch(ExecutionException | CancellationException ignore) { /* conserver le passage relu */ }
             finally { if(!essai.isDone()) essai.cancel(false); }
-            return texte;
+            return "";
         }
 
         private void boundary() {

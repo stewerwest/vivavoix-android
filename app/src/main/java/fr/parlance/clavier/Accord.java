@@ -120,6 +120,31 @@ final class Accord {
         return Comparaison.decouper(temoin).equals(Comparaison.decouper(verification)) ? verification : texte;
     }
 
+    /**
+     * Pour cent de mots du témoin absents de la relecture. Une relecture plus complète que le
+     * témoin n'est pas pénalisée : le premier moteur peut avoir pris du retard.
+     */
+    static int manque(String texte,String temoin) {
+        int n=Comparaison.mots(temoin);
+        if(n==0) return 0;
+        int ajouts=Math.max(0,Comparaison.mots(texte)-n);
+        return 100*(Comparaison.erreurs(temoin,texte)-ajouts)/n;
+    }
+
+    /**
+     * Quand d'autres voix parlent autour, Parakeet passe parfois à l'anglais ou perd presque toute la
+     * phrase, alors que le premier moteur, français, l'a entendue. Une seconde lecture vaut alors la peine.
+     */
+    static boolean decroche(String texte,String temoin) {
+        return Comparaison.mots(temoin)>=4 && manque(texte,temoin)>=60;
+    }
+
+    /** De deux relectures, celle qui garde le plus de mots du témoin ; la première à égalité. */
+    static String plusProche(String texte,String seconde,String temoin) {
+        if(seconde==null || seconde.isEmpty()) return texte;
+        return manque(seconde,temoin)<manque(texte,temoin) ? seconde : texte;
+    }
+
     String corrige(String finalText, String draft) {
         if (finalText == null || draft == null || finalText.isEmpty() || draft.isEmpty()) return finalText;
         Text a = new Text(finalText), b = new Text(draft);
