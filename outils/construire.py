@@ -4,6 +4,7 @@
     python outils/construire.py
 
 Textes : outils/textes/*.txt (une langue = « == code|Nom », puis 29 lignes, dans l'ordre de CLES).
+Windows, bouton pause et voix : outils/textes/windows.csv et mouvement.csv.
 Liens des magasins : outils/liens.json. Vide = « Bientôt » ; rempli = vrai bouton.
 """
 import json, re
@@ -36,6 +37,7 @@ REPONSES = {"en": "Of course, follow me.", "bg": "Разбира се, посл�
             "lt": "Žinoma, eikite paskui mane.", "lv": "Protams, nāciet man līdzi.", "nl": "Natuurlijk, volgt u mij.", "pl": "Oczywiście, proszę za mną.",
             "pt": "Claro, sigam-me.", "ro": "Desigur, urmați-mă.", "ru": "Конечно, пройдёмте за мной.", "sk": "Samozrejme, poďte za mnou.",
             "sl": "Seveda, sledite mi.", "sv": "Självklart, följ med mig.", "uk": "Звичайно, ходімо за мною."}
+RUBAN = "fr en es ar de ja pt ru hi it ko pl tr zh-Hans uk nl el he vi sv ro th cs bn fi id hu da ta ca".split()
 UNICODES = {
     "latin": "U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2212",
     "latin-ext": "U+100-130,U+132-151,U+154-161,U+164-17F,U+192,U+1FC-1FF,U+218-21B,U+237,U+2C7,U+2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3",
@@ -71,7 +73,10 @@ def lire():
     for ligne in (ICI / "textes" / "windows.csv").read_text("utf-8").splitlines():
         code, windows, arreter = ligne.split("|")
         langues[code] |= {"windows": windows, "arreter": arreter}
-    assert all("windows" in t for t in langues.values())
+    for ligne in (ICI / "textes" / "mouvement.csv").read_text("utf-8").splitlines():
+        code, lancer, voix = ligne.split("|")
+        langues[code] |= {"lancer": lancer, "voix": voix}
+    assert all("windows" in t and "voix" in t for t in langues.values())
     return langues
 
 
@@ -126,21 +131,25 @@ def page(code, langues, liens):
 <div class="flotte"><canvas></canvas><div class="tete"><span>Je t’entends <small>relâche pour écrire</small></span><span class="heure">0:02</span>{trace('fermer')}</div><p class="dicte">Le client a demandé une page de plus.</p></div>
 <div class="clavier"><kbd>Ctrl</kbd><kbd>{FENETRES}</kbd></div></div></div></section>
 """
+    # La phrase d'accueil dans trente langues, celle de la page en tête ; chaque rang est doublé pour boucler.
+    phrases = [code] + [c for c in RUBAN if c != code]
+    ruban = "".join("<div>" + "".join(f'<span lang="{c}" dir="auto">{e(langues[c]["h1"])}</span>' for c in phrases[k::3]) * 2 + "</div>" for k in range(3))
     traduite = "" if code == "fr" else f'<p><a href="{DEPOT}/issues">{t["traduite"]}</a></p>'
     return tete("Vivavoix – " + brut["titre"], brut["intro"], code, "../", langues, f"{URL}{code}/") + f"""</head>
 <body>
-<header class="haut">
-<canvas aria-hidden="true"></canvas><canvas class="bord" aria-hidden="true"></canvas>
-<nav><a class="marque" href="./">{ICONE}Vivavoix</a><div><button id="pause" type="button" hidden aria-pressed="false" aria-label="{t['arreter']}" title="{t['arreter']}"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M9 6v12M15 6v12"/><path class="p2" d="M9 6l9 6-9 6z"/></svg></button><select id="langue" aria-label="{t['langue']}">{options}</select></div></nav>
+<div class="piste"><header class="haut">
+<canvas aria-hidden="true"></canvas>
+<nav><a class="marque" href="./">{ICONE}Vivavoix</a><div><button id="pause" type="button" hidden data-arreter="{t['arreter']}" data-lancer="{t['lancer']}"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M9 6v12M15 6v12"/><path class="p2" d="M9 6l9 6-9 6z"/></svg><span></span></button><select id="langue" aria-label="{t['langue']}">{options}</select></div></nav>
 <div class="dans">
-<div><h1>{t['h1']}</h1><p class="lead">{t['intro']}</p><div class="magasins">{boutons}</div>{etat}</div>
+<div class="accroche"><h1>{t['h1']}</h1><p class="lead">{t['intro']}</p><div class="magasins">{boutons}</div><button id="voix" type="button" hidden aria-pressed="false"><b><i></i><i></i><i></i><i></i></b>{t['voix']}</button>{etat}</div>
 <div class="scene"><div class="barres" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="tel" lang="fr" aria-hidden="true"><div class="ecran"><div class="fil"><p>Tu arrives quand ?</p><p class="m">Je pars du travail.</p><p>Super, on mange chez Léa.</p></div>
+<div class="tel" lang="fr" aria-hidden="true"><div class="ecran"><div class="fil"><p>Tu arrives quand&nbsp;?</p><p class="m">Je pars du travail.</p><p>Super, on mange chez Léa.</p></div>
 <div class="panneau"><canvas></canvas><div class="tete"><span>Je t’écoute</span>{trace('fermer')}</div><p class="dicte">Parfait, j’apporte le dessert et les boissons.</p><div class="touches"><span>{trace('effacer')}</span><b class="parle"><em>{trace('micro')}Parler</em><em>{trace('valider')}Terminé</em></b><span>{trace('entree')}</span></div></div></div></div></div>
 </div>
-</header>
+</header></div>
 <main>
-{pc}<section class="trois bande"><div class="dans">
+<div class="ruban" aria-hidden="true"><canvas class="bord rive"></canvas>{ruban}<canvas class="bord"></canvas></div>
+{pc}<section class="trois bande"><canvas class="bord rive" aria-hidden="true"></canvas><canvas class="bord" aria-hidden="true"></canvas><div class="dans">
 <div><div class="vue t1" lang="fr" aria-hidden="true"><span>{ponctue}</span></div><h2 class="h3">{t['dictee_t']}</h2><p>{t['dictee']}</p></div>
 <div><div class="vue t2" lang="fr" aria-hidden="true"><span>Rendez-vous à la <mark class="choisi">gare</mark> du Nord.</span><i class="doigt"></i></div><h2 class="h3">{t['corriger_t']}</h2><p>{t['corriger']}</p></div>
 <div><div class="vue onde t3" aria-hidden="true">{onde}</div><h2 class="h3">{t['vocal_t']}</h2><p>{t['vocal']}</p></div>
@@ -151,14 +160,14 @@ def page(code, langues, liens):
 <div><h2>{t['duo_t']}</h2><p class="lead">{t['duo']}</p><div class="langues"><h3>{t['duo_langues']}</h3><ul>{duo}</ul></div></div>
 </div></section>
 <section class="couleurs bande"><canvas aria-hidden="true"></canvas><canvas class="bord" aria-hidden="true"></canvas><div class="dans"><h2>{t['couleurs_t']}</h2><p class="lead">{t['couleurs']}</p><div class="bacs">{bacs}</div></div></section>
-<section class="prive bande"><canvas class="bord" aria-hidden="true"></canvas><div class="dans"><div><h2>{t['prive_t']}</h2><p>{t['prive']}</p></div><div class="coffre" aria-hidden="true"><i></i><i></i><i></i><i></i><b>{ICONE}</b></div></div></section>
+<section class="prive bande"><canvas class="bord" aria-hidden="true"></canvas><div class="dans"><div><h2>{t['prive_t']}</h2><p>{t['prive']}</p></div><div class="coffre" aria-hidden="true"><canvas></canvas><i></i><i></i><i></i><i></i><b>{ICONE}</b></div></div></section>
 <section class="bande"><div class="dans infos"><div><h2>{t['infos']}</h2><p class="lead">{t['francais']}</p></div>
 <dl>{windows}<div><dt>Android</dt><dd>{'' if liens['google_play'] else t['bientot'] + '<br>'}{t['android']}<br><a {doc} href="{DEPOT}/blob/main/CONFIDENTIALITE.md">{t['confidentialite']}</a><a {doc} href="{DEPOT}/issues">{t['probleme']}</a></dd></div>
 <div><dt>iPhone</dt><dd>{'' if liens['app_store'] else t['bientot'] + '<br>'}<a {doc} href="{DEPOT}/blob/main/iphone/CONFIDENTIALITE.md">{t['confidentialite']}</a><a {doc} href="{DEPOT}/blob/main/iphone/ASSISTANCE.md">{t['aide']}</a></dd></div>
 <div><dt>GitHub</dt><dd><a {doc} href="{DEPOT}">{t['code']}</a> <a href="{DEPOT}/blob/main/LICENSE" hreflang="en">GPL 3.0</a></dd></div></dl>
 </div></section>
 </main>
-<footer><div class="dans">{liste(langues, '../', code)}<p>{t['page']}</p>{traduite}</div></footer>
+<footer><canvas class="bord rive" aria-hidden="true"></canvas><div class="dans">{liste(langues, '../', code)}<p>{t['page']}</p>{traduite}</div></footer>
 <script src="../site.js?{VERSION}"></script>
 </body>
 </html>
@@ -192,8 +201,9 @@ def construire():
     (SITE / "404.html").write_text(choix(langues, "/vivavoix-android/").replace("<title>", '<meta name="robots" content="noindex"><title>'), "utf-8")
     polices = "".join(f"@font-face{{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(polices/rubik-{n}-wght-normal.woff2) format('woff2');unicode-range:{u}}}\n" for n, u in UNICODES.items())
     (SITE / "site.css").write_text(polices + (ICI / "site.css").read_text("utf-8"), "utf-8")
+    duo = json.dumps({c: [langues[c]["nom"], PARLER[c], langues[c]["exemple"], REPONSES[c]] for c in langues if c in PARLER}, ensure_ascii=False)
     themes = json.dumps([[*x[1:6], x[6]] for x in THEMES])
-    (SITE / "site.js").write_text((ICI / "site.js").read_text("utf-8").replace("__THEMES__", themes), "utf-8")
+    (SITE / "site.js").write_text((ICI / "site.js").read_text("utf-8").replace("__THEMES__", themes).replace("__DUO__", duo), "utf-8")
     (SITE / "icone.svg").write_text(ICONE.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""), "utf-8")
     (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(f"<url><loc>{URL}{c}/</loc></url>" for c in langues) + "</urlset>\n", "utf-8")
