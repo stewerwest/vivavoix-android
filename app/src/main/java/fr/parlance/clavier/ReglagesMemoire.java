@@ -188,8 +188,8 @@ final class ReglagesMemoire {
 
     private void ajouter() {
         LinearLayout formulaire=u.stack(true);
-        u.add(formulaire,u.text("Un mot entier par champ, de 2 à 40 lettres. Les apostrophes et traits d’union sont acceptés à l’intérieur du mot.",14,u.muted,false),0);
-        EditText source=champ(formulaire,"Mot transcrit",EditorInfo.IME_ACTION_NEXT);
+        u.add(formulaire,u.text("Un mot, ou quelques mots qui se suivent (quatre au plus). Par exemple « vive voix » remplacé par « Vivavoix ».",14,u.muted,false),0);
+        EditText source=champ(formulaire,"Ce que Vivavoix écrit",EditorInfo.IME_ACTION_NEXT);
         EditText cible=champ(formulaire,"Remplacer par",EditorInfo.IME_ACTION_DONE);
         if(memoire.mode()==Memoire.OFF)
             u.add(formulaire,u.text("Réactive la mémoire pour appliquer cette règle aux prochaines transcriptions.",13,u.muted,false),12);
@@ -197,8 +197,8 @@ final class ReglagesMemoire {
                 .setNegativeButton("Annuler",null).setPositiveButton("Ajouter",null));
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String a=source.getText().toString().trim(), b=cible.getText().toString().trim();
-            if(!Corrections.valid(a)) { erreur(source,"Entre un seul mot de 2 à 40 lettres."); return; }
-            if(!Corrections.valid(b)) { erreur(cible,"Entre un seul mot de 2 à 40 lettres."); return; }
+            if(!Corrections.expression(a)) { erreur(source,"Entre un mot, ou quatre au plus, sans chiffre."); return; }
+            if(!Corrections.expression(b)) { erreur(cible,"Entre un mot, ou quatre au plus, sans chiffre."); return; }
             String cle=Corrections.key(a);
             if(a.equals(b)) { erreur(cible,"Choisis un mot différent."); return; }
             for(Memoire.Paire connue:memoire.liste()) {
@@ -224,7 +224,7 @@ final class ReglagesMemoire {
 
     private void enregistrer(AlertDialog d,String source,String cible,EditText champ) {
         if(!memoire.retenir(source,cible)) {
-            erreur(champ,"Impossible d’enregistrer cette correction. Vérifie les deux mots.");
+            erreur(champ,"Impossible d’enregistrer cette correction. Vérifie les deux textes.");
             return;
         }
         d.dismiss();

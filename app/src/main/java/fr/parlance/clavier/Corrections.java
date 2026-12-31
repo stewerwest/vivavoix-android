@@ -24,7 +24,9 @@ final class Corrections {
     }
 
     static String key(String word) {
-        return word == null ? "" : normalize(word.toLowerCase(Locale.FRENCH));
+        if (word == null) return "";
+        String s = normalize(word.toLowerCase(Locale.FRENCH));
+        return s.indexOf(' ') < 0 && s.indexOf('\u00a0') < 0 ? s : s.trim().replaceAll("[\\s\\p{Z}]+", " ");
     }
 
     // Petits mots présents dans presque toutes les phrases : une règle générale y ferait plus d'erreurs
@@ -42,7 +44,22 @@ final class Corrections {
 
     static boolean courant(String word) { return COURANTS.contains(key(word)); }
 
-    static boolean valid(String word) {
+    static boolean valid(String word) { return valid(word, 2); }
+
+    /** Nombre de mots d'une règle, au plus : « vive voix » → « Vivavoix », pas une phrase entière. */
+    static final int MOTS = 4;
+
+    /** Un mot, ou quelques mots qui se suivent, séparés par une seule espace. */
+    static boolean expression(String s) {
+        if (s == null || s.isEmpty()) return false;
+        String[] mots = s.split("[ \\u00a0]", -1);
+        if (mots.length == 1) return valid(s);
+        if (mots.length > MOTS) return false;
+        for (String m : mots) if (!valid(m, 1)) return false;
+        return true;
+    }
+
+    private static boolean valid(String word, int minimum) {
         if (word == null || word.isEmpty()) return false;
         String s = normalize(word);
         int letters = 0;
@@ -60,7 +77,7 @@ final class Corrections {
                 afterLetter = true;
             }
         }
-        return letters >= 2 && afterLetter;
+        return letters >= minimum && afterLetter;
     }
 
     private static boolean sentenceStart(String text, int at) {
@@ -79,22 +96,43 @@ final class Corrections {
         Matcher chunks = CHUNK.matcher(text);
         Matcher words = WORD.matcher(text);
         Matcher protectedText = PROTECTED.matcher(text);
-        StringBuilder out = new StringBuilder(text.length());
-        int copied = 0;
+        java.util.ArrayList<int[]> suite = new java.util.ArrayList<>();
+        int plusLongue = 1;
+        for (String cle : active.keySet()) {
+            int n = 1;
+            for (int i = 0; i < cle.length(); i++) if (cle.charAt(i) == ' ') n++;
+            plusLongue = Math.max(plusLongue, Math.min(n, MOTS));
+        }
         while (chunks.find()) {
             int start = chunks.start(), end = chunks.end();
             if (protectedText.region(start, end).find()) continue;
             words.region(start, end);
-            while (words.find()) {
-                String original = words.group();
+            while (words.find()) suite.add(new int[]{words.start(), words.end()});
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        int copied = 0;
+        for (int i = 0; i < suite.size(); i++) {
+            int debut = suite.get(i)[0];
+            // L'expression la plus longue d'abord : « vive voix » passe avant une règle sur « voix ».
+            for (int n = Math.min(plusLongue, suite.size() - i); n >= 1; n--) {
+                int fin = suite.get(i + n - 1)[1];
+                boolean voisins = true;
+                for (int k = i; k < i + n - 1 && voisins; k++) {
+                    int entre = suite.get(k)[1];
+                    voisins = suite.get(k + 1)[0] == entre + 1 && (text.charAt(entre) == ' ' || text.charAt(entre) == '\u00a0');
+                }
+                if (!voisins) continue;
+                String original = text.substring(debut, fin);
                 String replacement = active.get(key(original));
-                if (replacement == null || !valid(original) || !valid(replacement)) continue;
+                if (replacement == null || !expression(original) || !expression(replacement)) continue;
                 replacement = Normalizer.normalize(replacement, Normalizer.Form.NFC);
-                if (sentenceStart(text, words.start()) && Character.isLowerCase(replacement.charAt(0))) {
+                if (sentenceStart(text, debut) && Character.isLowerCase(replacement.charAt(0))) {
                     replacement = Character.toUpperCase(replacement.charAt(0)) + replacement.substring(1);
                 }
-                out.append(text, copied, words.start()).append(replacement);
-                copied = words.end();
+                out.append(text, copied, debut).append(replacement);
+                copied = fin;
+                i += n - 1;
+                break;
             }
         }
         return copied == 0 ? text : out.append(text, copied, text.length()).toString();

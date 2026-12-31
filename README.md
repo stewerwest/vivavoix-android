@@ -8,7 +8,8 @@ Un clavier qui écrit ce que tu dis, en français, dans toutes tes applications.
 
 - **Dictée** : le texte s'affiche pendant que tu parles, puis il est relu et ponctué.
 - **Me proposer de parler** : en option, un grand bouton Parler s'ouvre à la place des touches dès que tu arrives dans un texte.
-- **Corriger à la voix** : touche un mot pour le redire ou le supprimer.
+- **Corriger vite** : touche un mot, glisse sur plusieurs ou prends la phrase, puis redis ou tape. Vivavoix demande si c'est bien écrit, retient le mot si tu veux, et la dictée reprend.
+- **Prédictions** sur leur propre ligne ; les options tiennent derrière un seul bouton.
 - **Duo** : le téléphone posé entre deux personnes, chacune parle sa langue, Duo traduit et le dit à voix haute.
 - **Vocal traduit** : un message enregistré en français, envoyé dans une autre langue.
 - **Huit couleurs**, en clair ou en sombre.

@@ -7,8 +7,8 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[1]
 SRC = RACINE / 'app/src/main/java/fr/parlance/clavier'
 SORTIE = RACINE / 'out-tests'
-CLASSES = 'Timbre Texte Signaux Gain Vague Themes Couleurs Scene Mots MaVoix SaisieVocale Preuve Tirets Fil Comparaison Francais Accord Corrections Suivi'.split()
-TESTS = 'TimbreTest TexteTest MareeTest GainTest SaisieVocaleTest PreuveTest TiretsTest FilDirectTest FilTest TemoinTardifTest MemoireTest DecrocheTest'.split()
+CLASSES = 'Timbre Texte Signaux Gain Vague Themes Couleurs Scene Mots MaVoix SaisieVocale Preuve Tirets Fil Comparaison Francais Accord Corrections Suivi Choix Suggestions Suite'.split()
+TESTS = 'TimbreTest TexteTest MareeTest GainTest SaisieVocaleTest PreuveTest TiretsTest FilDirectTest FilTest TemoinTardifTest MemoireTest DecrocheTest ChoixTest'.split()
 
 java = Path(os.environ['JAVA_HOME']) / 'bin'
 android = Path(os.environ['ANDROID_HOME']) / 'platforms/android-36/android.jar'

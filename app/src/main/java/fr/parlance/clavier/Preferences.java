@@ -27,11 +27,12 @@ public final class Preferences extends Ecran {
                 LinearLayout clavier=carte(18,14);
                 option(clavier,"Rangée de chiffres","digits",true);
                 option(clavier,"Grandes touches","big",false);
-                option(clavier,"Suggestions en français","suggest",true);
+                option(clavier,"Prédictions de mots","suggest",true);
+                option(clavier,"Prédictions sur leur propre ligne","ligne_mots",true);
                 option(clavier,"Vibration des touches","vibrate",true);
                 LinearLayout seule=carte(12,14);
                 option(seule,"Me proposer de parler","dictee_seule",false);
-                u.add(seule,u.text("Dès que tu arrives dans un texte, à la place des touches : ton message bien lisible, un bouton Parler, une touche pour effacer le dernier mot, et Entrée. Touche un mot pour le redire ou le supprimer. Pour dicter sans les petites touches. Les mots de passe et les chiffres gardent le clavier ; le petit bouton clavier rend les touches pour un instant.",13,u.muted,false),0);
+                u.add(seule,u.text("Dès que tu arrives dans un texte, à la place des touches : ton message bien lisible, un bouton Parler, une touche pour effacer le dernier mot, et Entrée. Touche un mot pour le redire, le taper ou le supprimer. Pour dicter sans les petites touches. Les mots de passe et les chiffres gardent le clavier ; le petit bouton clavier rend les touches pour un instant.",13,u.muted,false),0);
                 note("Les changements s’appliquent à la prochaine ouverture du clavier. Glisse sur la barre d’espace pour déplacer le curseur. Maintiens-la pour changer de clavier.");
                 break;
             case APPARENCE:

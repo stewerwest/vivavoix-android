@@ -25,7 +25,7 @@ final class Disposition {
     private final Clavier ime;
     private final Ui u;
     final LinearLayout root;
-    private final LinearLayout bar, grid;
+    private final LinearLayout bar, ligne, grid;
     private final ArrayList<TextView> letters=new ArrayList<>();
     private ImageView shift;
     private Meter meter;
@@ -34,6 +34,14 @@ final class Disposition {
     private final SelecteurLangues selecteur;
     private PanneauLangues langues;
     private PanneauDictee dictee;
+    private PanneauOptions options;
+    private PanneauCorrection correction;
+    /** On tape à la place du passage {@code aRemplacer} : les touches reviennent, la correction attend. */
+    private String aRemplacer;
+    /** Prédictions sur leur propre ligne, juste au-dessus des touches. */
+    private boolean avecLigne;
+    /** Après une dictée, les derniers mots prennent la ligne : un appui les corrige. */
+    private boolean rappel;
     /** Dictée seule (option « dictee_seule ») : grand bouton Parler à la place des touches. */
     private PanneauParole parole;
     private boolean touchesPourLInstant,champChiffres;
@@ -91,11 +99,18 @@ final class Disposition {
         bar=u.stack(false);
         bar.setBackgroundColor(u.barre);
         bar.setPadding(u.dp(4),0,u.dp(4),0);
+        ligne=u.stack(false);
+        ligne.setBackgroundColor(u.board);
+        ligne.setPadding(u.dp(5),u.dp(3),u.dp(5),0);
         grid=u.stack(true);
         grid.setPadding(u.dp(5),u.dp(2),u.dp(5),0);
         u.add(root,bar,ALL,u.dp(50),0,0);
+        u.add(root,ligne,ALL,u.dp(LIGNE),0,0);
         u.add(root,grid,0);
     }
+
+    private static final int LIGNE=40;
+    private int barre() { return compact ? 43 : avecLigne ? 45 : 47; }
 
     boolean sombre() { return u.dark; }
 
@@ -105,6 +120,9 @@ final class Disposition {
     void reset(boolean number) {
         fermerLangues();
         fermerDictee();
+        fermerOptions();
+        fermerCorrection();
+        rappel=false;
         if(!ime.privateField) selecteur.charger();
         int oldHeight=h;
         boolean oldDigits=digits, oldNumeric=numeric;
@@ -114,7 +132,10 @@ final class Disposition {
         digits=ime.opt("digits",true) && !compact;
         h=compact ? 39 : ime.opt("big",false) ? 67 : 60;
         if(screen>0 && screen<690 && !compact) h=Math.min(h,47);
-        bar.getLayoutParams().height=u.dp(compact ? 43 : 47);
+        // En paysage, la hauteur manque : les prédictions prennent la barre pendant la frappe.
+        avecLigne=!compact && !number && !ime.privateField && ime.predictions() && ime.opt("ligne_mots",true);
+        bar.getLayoutParams().height=u.dp(barre());
+        ligne.setVisibility(avecLigne ? View.VISIBLE : View.GONE);
         root.requestApplyInsets();
         voice=0;
         memoLabel=null;
@@ -138,10 +159,10 @@ final class Disposition {
 
     /**
      * Hauteur de la barre et des touches de lettres, calculée : elles peuvent être cachées
-     * ou pas encore mesurées. Barre, marge haute de la grille, chiffres, quatre rangées.
+     * ou pas encore mesurées. Barre, prédictions, marge haute de la grille, chiffres, quatre rangées.
      */
     private int hauteurTouches() {
-        return u.dp(compact ? 43 : 47)+u.dp(2)+(digits ? u.dp(h-8) : 0)+4*u.dp(h);
+        return u.dp(barre())+(avecLigne ? u.dp(LIGNE) : 0)+u.dp(2)+(digits ? u.dp(h-8) : 0)+4*u.dp(h);
     }
 
     private String sensParole() {
@@ -151,7 +172,7 @@ final class Disposition {
     }
 
     private void deborder() {
-        root.setBackgroundColor(parole!=null || dictee!=null ? u.paper : u.board);
+        root.setBackgroundColor(parole!=null && aRemplacer==null || dictee!=null || correction!=null && aRemplacer==null ? u.paper : u.board);
         if(parole!=null) parole.deborder(root.getPaddingBottom());
         if(dictee!=null) dictee.deborder(root.getPaddingBottom());
     }
@@ -163,25 +184,20 @@ final class Disposition {
         parole=new PanneauParole(ime,u,ime.opt("vibrate",true),hauteur,sensParole(),ime.actionName(),
                 ime.actionIcon(),new PanneauParole.Actions() {
             @Override public void parler() { ime.toggleMic(); }
-            @Override public void entree() { if(ime.enCorrection()) ime.finCorrection(); else ime.enter(); }
+            @Override public void entree() { ime.enter(); }
             @Override public void effacerMot() { ime.effacerMot(); }
-            @Override public void supprimer() { ime.supprimerMot(); }
             @Override public void ecouter() { ime.ecouterMessage(); }
             @Override public void clavier() {
-                ime.sansCorrection();
                 touchesPourLInstant=true;
                 fermerParole();
                 toolbar();
             }
             @Override public void reglages() { ime.settings(); }
-            @Override public void choisir(int debut,int fin,boolean majuscule) { ime.choisirMot(debut,fin,majuscule); }
-            @Override public void finCorrection() { ime.finCorrection(); }
+            @Override public void corriger(int debut,int fin) { ime.corriger(debut,fin); }
         });
         fermerLangues();
-        bar.setVisibility(View.GONE);
-        grid.setVisibility(View.GONE);
         u.add(root,parole,ALL,hauteur,0,0);
-        if(dictee!=null) parole.setVisibility(View.GONE);
+        montrer();
         parole.message(ime.autourCurseur());
         deborder();
     }
@@ -190,11 +206,125 @@ final class Disposition {
         if(parole==null) return;
         root.removeView(parole);
         parole=null;
+        montrer();
+    }
+
+    /** Un seul panneau à la fois, le plus récent devant ; sans panneau, la barre et les touches. */
+    private void montrer() {
+        View devant=dictee!=null ? dictee : langues!=null ? langues : options!=null ? options
+                : aRemplacer!=null ? null : correction!=null ? correction : parole;
+        for(View v:new View[]{dictee,langues,options,correction,parole})
+            if(v!=null) v.setVisibility(v==devant ? View.VISIBLE : View.GONE);
+        bar.setVisibility(devant==null ? View.VISIBLE : View.GONE);
+        grid.setVisibility(devant==null ? View.VISIBLE : View.GONE);
+        ligne.setVisibility(devant==null && avecLigne ? View.VISIBLE : View.GONE);
         deborder();
-        if(dictee==null && langues==null) {
-            bar.setVisibility(View.VISIBLE);
-            grid.setVisibility(View.VISIBLE);
+    }
+
+    /** Hauteur de ce qui est à l'écran : un panneau qui s'ouvre ne fait pas bouger le message. */
+    private int hauteurActuelle() {
+        if(parole!=null && parole.isShown()) return parole.getHeight();
+        if(correction!=null && correction.isShown()) return correction.getHeight();
+        return bar.getHeight()+grid.getHeight()+(avecLigne ? ligne.getHeight() : 0);
+    }
+
+    /* ---------- Correction ---------- */
+
+    void ouvrirCorrection() {
+        fermerLangues();
+        fermerOptions();
+        rappel=false;
+        if(correction==null) {
+            int hauteur=hauteurActuelle();
+            if(hauteur<=0) hauteur=hauteurTouches();
+            correction=new PanneauCorrection(ime,u,ime.opt("vibrate",true),hauteur,new PanneauCorrection.Actions() {
+                @Override public void choisir(int debut,int fin) {
+                    PanneauParole.Vue v=ime.autourCurseur();
+                    if(v.base>=0) ime.choisirPassage(v.base+debut,v.base+fin);
+                }
+                @Override public void redire() { ime.redire(); }
+                @Override public void taper() { ime.taper(); }
+                @Override public void supprimer() { ime.supprimerPassage(); }
+                @Override public void prendre(String mot) { ime.prendre(mot); }
+                @Override public void bon(boolean retenir,boolean suite) { ime.correctionBonne(retenir,suite); }
+                @Override public void remettre() { ime.remettre(); }
+                @Override public void fermer() { ime.finCorrection(); }
+            });
+            u.add(root,correction,ALL,hauteur,0,0);
+            u.apparition(correction,0);
         }
+        aRemplacer=null;
+        correction.message(ime.autourCurseur());
+        montrer();
+        toolbar();
+    }
+    boolean correctionOuverte() { return correction!=null && aRemplacer==null; }
+    void montrerCorrection() {
+        if(correction==null) return;
+        correction.choix();
+        correction.message(ime.autourCurseur());
+    }
+    void proches(java.util.List<String> mots) { if(correction!=null) correction.proches(mots); }
+    void verifier(Choix.Regle r) { if(correction!=null) correction.verifier(r); }
+    void saisirCorrection(String ancien) {
+        if(correction==null) return;
+        aRemplacer=ancien;
+        suggestions=new String[0];
+        prefix="";
+        if(page!=0) page(0);
+        updateCase();
+        montrer();
+        toolbar();
+    }
+    void fermerCorrection() {
+        if(correction==null) return;
+        correction.animate().cancel();
+        root.removeView(correction);
+        correction=null;
+        aRemplacer=null;
+        montrer();
+        toolbar();
+        if(parole!=null) parole.message(ime.autourCurseur());
+    }
+
+    /** Bouton Retour d'Android : ferme le panneau ouvert, sinon laisse Android fermer le clavier. */
+    boolean retour() {
+        if(fermerLangues() || fermerOptions()) return true;
+        if(aRemplacer!=null) { ime.finTaper(); return true; }
+        if(correction!=null) { ime.finCorrection(); return true; }
+        return false;
+    }
+
+    /** Une dictée vient d'être écrite : ses derniers mots sont à portée de doigt. */
+    void rappel() { rappel=avecLigne; toolbar(); }
+    void finRappel() { if(rappel) { rappel=false; toolbar(); } }
+
+    /* ---------- Options ---------- */
+
+    private void ouvrirOptions() {
+        if(options!=null || voice!=0) return;
+        int hauteur=hauteurActuelle();
+        if(hauteur<=0) return;
+        options=new PanneauOptions(ime,u,ime.opt("vibrate",true),hauteur,this::fermerOptions,
+                new PanneauOptions.Option(R.drawable.coller,"Coller",ime::paste),
+                new PanneauOptions.Option(R.drawable.haut_parleur,"Écouter le message",ime::ecouterMessage),
+                new PanneauOptions.Option(R.drawable.i_duo,"Duo, face à face",ime::duo),
+                new PanneauOptions.Option(R.drawable.i_vocal,"Vocal traduit",ime::vocal),
+                new PanneauOptions.Option(R.drawable.i_trad,"Traduire le texte copié",ime::lire),
+                new PanneauOptions.Option(R.drawable.i_monde,"Langues",() -> ouvrirLangues(true)),
+                new PanneauOptions.Option(R.drawable.i_parole,"Grand bouton Parler",() -> { ime.toujoursParler(); revenirParole(); }),
+                new PanneauOptions.Option(R.drawable.reglages,"Réglages",ime::settings));
+        u.apparition(options,0);
+        u.add(root,options,ALL,hauteur,0,0);
+        montrer();
+    }
+    private boolean fermerOptions() {
+        if(options==null) return false;
+        options.animate().cancel();
+        root.removeView(options);
+        options=null;
+        montrer();
+        return true;
     }
 
     private void revenirParole() {
@@ -203,7 +333,11 @@ final class Disposition {
     }
 
     /** Le message affiché dans la dictée seule. */
-    void texteParole() { if(parole!=null && dictee==null) parole.message(ime.autourCurseur()); }
+    void texteParole() {
+        if(dictee!=null) return;
+        if(correctionOuverte()) correction.message(ime.autourCurseur());
+        else if(parole!=null) parole.message(ime.autourCurseur());
+    }
 
     private void page(int next) {
         page=next;
@@ -262,7 +396,7 @@ final class Disposition {
             space(last);
             key(last,".",1,false,24,() -> ime.type(".")).setOnLongClickListener(v -> variants("?!:;…-/"));
         }
-        if(ime.sendKey()) {
+        if(ime.sendKey() && aRemplacer==null) {
             TextView send=key(last,"Envoyer",1.5f,true,11,ime::enter);
             send.setTextColor(u.accent);
             send.setAutoSizeTextTypeUniformWithConfiguration(8,12,1,TypedValue.COMPLEX_UNIT_DIP);
@@ -453,7 +587,8 @@ final class Disposition {
         int z=v.base>=0 ? Math.max(a,Math.min(v.texte.length(),v.fin-v.base)) : v.texte.length();
         avantDictee=v.texte.substring(0,a);
         apresDictee=v.texte.substring(z);
-        redireDictee=v.correction;
+        redireDictee=v.correction && aRemplacer==null;
+        rappel=false;
         sensDictee=sens;
         dicteeTraduite=traduite;
         dicteeDirecte=directe;
@@ -520,10 +655,11 @@ final class Disposition {
     // à la même hauteur, pour que le message au-dessus ne bouge pas.
     private void ouvrirDictee() {
         // En dictée seule, le grand panneau est le seul affichage possible de la prise.
-        if(!ime.opt("panneau_dictee",true) && parole==null) return;
+        if(!ime.opt("panneau_dictee",true) && parole==null && correction==null) return;
         fermerLangues();
-        int hauteur=parole!=null ? parole.getHeight() : bar.getHeight()+grid.getHeight();
-        if(hauteur<=0 && parole!=null) hauteur=hauteurTouches();
+        fermerOptions();
+        int hauteur=hauteurActuelle();
+        if(hauteur<=0 && (parole!=null || correction!=null)) hauteur=hauteurTouches();
         if(hauteur<=0) return;
         dictee=new PanneauDictee(ime,u,ime.opt("vibrate",true),hauteur,ime.actionName(),ime.actionIcon(),new PanneauDictee.Actions() {
             @Override public void annuler() {
@@ -550,29 +686,23 @@ final class Disposition {
         dictee.ouvrir(sensDictee,dicteeTraduite,dicteeDirecte,ime.opt("lire_voix",true),voixDictee,avantDictee,apresDictee,redireDictee);
         suggestions=new String[0];
         variants="";
-        bar.setVisibility(View.GONE);
-        grid.setVisibility(View.GONE);
-        if(parole!=null) parole.setVisibility(View.GONE);
         u.add(root,dictee,ALL,hauteur,0,0);
-        deborder();
+        montrer();
         // Depuis la dictée seule, rien ne bouge sauf la couleur ; depuis les touches, le panneau glisse.
-        if(parole==null) u.apparition(dictee,0);
+        if(parole==null && correction==null) u.apparition(dictee,0);
     }
 
     private void fermerDictee() {
         if(dictee==null) return;
         dictee.animate().cancel();
         root.removeView(dictee);
-        if(parole!=null) parole.redescendre(dictee.maree);
+        if(parole!=null && correction==null) parole.redescendre(dictee.maree);
         dictee=null;
-        deborder();
-        if(parole!=null) {
-            parole.setVisibility(View.VISIBLE);
+        montrer();
+        if(correctionOuverte()) correction.message(ime.autourCurseur());
+        else if(parole!=null) {
             parole.message(ime.autourCurseur());
             parole.calmer();
-        } else {
-            bar.setVisibility(View.VISIBLE);
-            grid.setVisibility(View.VISIBLE);
         }
     }
 
@@ -586,16 +716,15 @@ final class Disposition {
 
     private void ouvrirLangues(boolean parole) {
         if(langues!=null || !ime.langueModifiable() || voice!=0) return;
-        int hauteur=bar.getHeight()+grid.getHeight();
+        int hauteur=hauteurActuelle();
         if(hauteur<=0) return;
         langues=new PanneauLangues(u,ime,parole,this::fermerLangues,()->{
             selecteur.charger();
             actualiserMicro();
         });
         u.apparition(langues,0);
-        bar.setVisibility(View.GONE);
-        grid.setVisibility(View.GONE);
         u.add(root,langues,ALL,hauteur,0,0);
+        montrer();
     }
 
     boolean fermerLangues() {
@@ -603,10 +732,7 @@ final class Disposition {
         langues.animate().cancel();
         root.removeView(langues);
         langues=null;
-        if(parole==null) {
-            bar.setVisibility(View.VISIBLE);
-            grid.setVisibility(View.VISIBLE);
-        }
+        montrer();
         return true;
     }
 
@@ -651,8 +777,54 @@ final class Disposition {
     }
     boolean lectureMessage() { return lectureMessage!=0; }
 
+    /** La ligne des prédictions : les mots proposés, sinon les derniers mots dictés à corriger. */
+    private void predictions(LinearLayout l) {
+        if(rappel && page==0 && variants.isEmpty()) {
+            PanneauParole.Vue v=ime.autourCurseur();
+            if(v.base>=0) {
+                ArrayList<int[]> mots=new ArrayList<>();
+                int[] m=Choix.mot(v.texte,Math.max(0,Math.min(v.texte.length(),v.debut-v.base)));
+                while(m!=null && mots.size()<4) {
+                    mots.add(0,m);
+                    int[] avant=Choix.elargir(v.texte,m[0],m[1],-1);
+                    m=avant[0]==m[0] ? null : Texte.motAutour(v.texte,avant[0]);
+                }
+                if(!mots.isEmpty()) {
+                    ImageView crayon=icon(l,R.drawable.i_corriger,"Corriger le message",0,0,u.accent,() -> ime.corriger(-1,-1));
+                    crayon.getLayoutParams().width=u.dp(38);
+                    crayon.setBackground(u.press(0,14));
+                    for(int[] mot:mots) {
+                        String texte=v.texte.substring(mot[0],mot[1]);
+                        TextView t=mot(l,texte,Math.max(3,texte.length()),() -> ime.corriger(v.base+mot[0],v.base+mot[1]));
+                        t.setTextColor(u.accent);
+                        t.setContentDescription("Corriger "+texte);
+                    }
+                    return;
+                }
+            }
+        }
+        if(page!=0) return;
+        String original=prefix;
+        for(String suggestion:suggestions) mot(l,suggestion,1,() -> ime.replace(original,suggestion));
+    }
+
+    private TextView mot(LinearLayout l,String texte,float poids,Runnable action) {
+        TextView t=label(texte,18,u.ink);
+        t.setAutoSizeTextTypeUniformWithConfiguration(12,18,1,TypedValue.COMPLEX_UNIT_DIP);
+        t.setPadding(u.dp(6),0,u.dp(6),0);
+        t.setBackground(u.press(u.teintes.pastille,14));
+        t.setFocusable(true);
+        t.setOnClickListener(v -> { feedback(v); action.run(); });
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,ALL,poids);
+        p.setMargins(u.dp(3),0,u.dp(3),0);
+        l.addView(t,p);
+        return t;
+    }
+
     private void toolbar() {
         bar.removeAllViews();
+        ligne.removeAllViews();
+        if(avecLigne && voice==0) predictions(ligne);
         micro=null;
         meter=null;
         statutMicro=null;
@@ -673,6 +845,14 @@ final class Disposition {
                 place(bar,label(s,21,u.accent),1,u.key,() -> { variants(""); ime.type(s); });
             }
             icon(bar,R.drawable.fermer,"Fermer",1,0,u.ink,() -> variants(""));
+        } else if(aRemplacer!=null) {
+            TextView info=label("À la place de « "+aRemplacer.replace('\n',' ')+" »",15,u.ink);
+            info.setPadding(u.dp(8),0,u.dp(6),0);
+            info.setGravity(Gravity.CENTER_VERTICAL);
+            u.add(bar,info,0,ALL,3f,0);
+            TextView ok=label("OK",15,u.boutonTexte);
+            ok.setContentDescription("OK : vérifier le texte tapé");
+            place(bar,ok,1.1f,u.bouton,ime::finTaper);
         } else if(memoLabel!=null && !ime.privateField) {
             TextView info=label(memoLabel,14,u.ink);
             info.setAutoSizeTextTypeUniformWithConfiguration(11,14,1,TypedValue.COMPLEX_UNIT_DIP);
@@ -682,41 +862,32 @@ final class Disposition {
             place(bar,action,1.6f,u.tint,memoAccept);
             icon(bar,R.drawable.fermer,"Fermer",0.76f,0,u.ink,memoDismiss);
             icon(bar,R.drawable.micro,selecteur.microLabel(),0.86f,u.bouton,u.boutonTexte,ime::toggleMic);
-        } else if(page==0 && suggestions.length>0 && !ime.privateField) {
-            icon(bar,R.drawable.i_trad,"Traduire le texte copié",1,0,u.ink,ime::lire);
-            for(String suggestion:suggestions) {
-                TextView t=label(suggestion,16,u.ink);
-                t.setAutoSizeTextTypeUniformWithConfiguration(11,16,1,TypedValue.COMPLEX_UNIT_DIP);
-                String original=prefix;
-                place(bar,t,1.7f,0,() -> ime.replace(original,suggestion));
-            }
-            micro=icon(bar,R.drawable.micro,selecteur.microLabel(),1.1f,u.bouton,u.boutonTexte,ime::toggleMic);
-            raccourci();
+        } else if(!avecLigne && page==0 && suggestions.length>0 && !prefix.isEmpty() && !ime.privateField) {
+            // Une seule ligne : pendant la frappe, les mots la prennent presque toute.
+            LinearLayout mots=u.stack(false);
+            mots.setPadding(0,u.dp(4),0,u.dp(4));
+            predictions(mots);
+            u.add(bar,mots,0,ALL,6f,0);
+            micro=icon(bar,R.drawable.micro,selecteur.microLabel(),1f,u.bouton,u.boutonTexte,ime::toggleMic);
         } else {
             icon(bar,R.drawable.emoji,"Émojis",1,0,u.muted,() -> page(page==3 || page==4 ? 0 : 3));
             if(ime.privateField) {
                 icon(bar,R.drawable.clavier,"Changer de clavier",1,0,u.muted,ime::picker);
                 u.add(bar,label("Saisie privée",14,u.muted),0,ALL,2.7f,0);
-            } else {
-                icon(bar,R.drawable.i_trad,"Traduire le texte copié",1,0,u.ink,ime::lire);
-                TextView mic=label("",15,u.boutonTexte);
-                micro=mic;
-                actualiserMicro();
-                withIcon(mic,R.drawable.micro);
-                place(bar,mic,3f,u.bouton,ime::toggleMic);
-                raccourci();
+                icon(bar,R.drawable.reglages,"Réglages de Vivavoix",1,0,u.muted,ime::settings);
+                return;
             }
-            if(!ime.privateField) {
-                // Toujours visible : la voix hors ligne lit le message (ou la sélection).
-                icon(bar,R.drawable.haut_parleur,"Écouter le message à voix haute",1,0,u.ink,ime::ecouterMessage);
-                icon(bar,R.drawable.coller,"Coller",1,0,u.muted,ime::paste);
-                // Module Duo : appui court, interprète à deux ; appui long, vocal traduit.
-                ImageView duo=icon(bar,R.drawable.i_duo,"Interprète Duo. Appui long : vocal traduit",1,0,u.accent,ime::duo);
-                duo.setOnLongClickListener(v -> { ime.vocal(); return true; });
-            }
-            if(touchesPourLInstant && !ime.privateField && !champChiffres)
+            icon(bar,R.drawable.i_corriger,"Corriger le message",1,0,u.ink,() -> ime.corriger(-1,-1));
+            TextView mic=label("",15,u.boutonTexte);
+            micro=mic;
+            actualiserMicro();
+            withIcon(mic,R.drawable.micro);
+            place(bar,mic,3f,u.bouton,ime::toggleMic);
+            raccourci();
+            if(touchesPourLInstant && !champChiffres)
                 icon(bar,R.drawable.i_parole,"Revenir au bouton Parler",1,0,u.accent,this::revenirParole);
-            else icon(bar,R.drawable.reglages,"Réglages de Vivavoix",1,0,u.muted,ime::settings);
+            // Le reste (coller, écouter, Duo, traduire, réglages…) tient derrière ce bouton, avec son nom.
+            icon(bar,R.drawable.i_options,"Options du clavier",1,0,u.ink,this::ouvrirOptions);
         }
     }
 

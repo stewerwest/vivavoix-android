@@ -23,7 +23,7 @@ def extraireTraduction = tasks.register('extraireTraduction', Sync) {
 // Le lexique du clavier sans les insultes ni les jurons : rien de tout cela n'est proposé ni embarqué.
 def lexique = layout.buildDirectory.dir('generated/lexique')
 def filtrerMots = tasks.register('filtrerMots') {
-    def mots = file('src/main/assets/mots.txt')
+    def mots = file('../outils/mots.txt')
     def ecartes = file('../outils/mots-ecartes.txt')
     def sortie = lexique.map { it.file('mots.txt') }
     inputs.files mots, ecartes
@@ -72,6 +72,8 @@ android {
     // Les modèles sont rangés dans les deux packs par outils/preparer.py.
     if (magasin) assetPacks = [':play:ecoute', ':play:parole']
     else sourceSets.main.assets.srcDirs = ['src/main/assets', '../play/ecoute/src/main/assets', '../play/parole/src/main/assets']
+    // La liste filtrée, et elle seule : l'originale est hors des ressources de l'appli (outils/mots.txt).
+    sourceSets.main.assets.srcDir lexique
     sourceSets.main.jniLibs.srcDir dossierTraduction.map { it.dir("jni") }
     androidResources { noCompress += ['onnx', 'bin', 'json'] }
     packaging {

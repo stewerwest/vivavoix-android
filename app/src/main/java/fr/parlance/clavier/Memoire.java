@@ -44,7 +44,7 @@ final class Memoire {
         for(Map.Entry<String,?> entry:data.getAll().entrySet()) {
             if(!entry.getKey().startsWith(PREFIX) || !(entry.getValue() instanceof String)) continue;
             String[] v=((String)entry.getValue()).split("\\|",-1);
-            if(v.length!=3 || !Corrections.valid(v[0]) || !Corrections.valid(v[1])) continue;
+            if(v.length!=3 || !Corrections.expression(v[0]) || !Corrections.expression(v[1])) continue;
             String k=Corrections.key(v[0]);
             if(!entry.getKey().equals(PREFIX+k)) continue;
             Paire p=new Paire(v[0],v[1],"1".equals(v[2]));
@@ -62,6 +62,27 @@ final class Memoire {
     }
     Paire get(String source) { load();return pairs.get(Corrections.key(source)); }
 
+    /** Le mot entendu qu'une règle active a remplacé par {@code cible}, ou null. */
+    String entendu(String cible) {
+        if(mode()==OFF) return null;
+        load();
+        String k=Corrections.key(cible);
+        for(Paire p:pairs.values()) if(p.active && Corrections.key(p.cible).equals(k)) return p.source;
+        return null;
+    }
+
+    /** Mots appris qui commencent par {@code prefixe} : noms propres et termes absents du dictionnaire. */
+    List<String> appris(String prefixe) {
+        List<String> r=new ArrayList<>();
+        if(mode()==OFF || prefixe.length()<2) return r;
+        load();
+        String k=Corrections.key(prefixe);
+        for(String c:active.values())
+            if(r.size()<3 && !r.contains(c) && !c.equals(prefixe) && Corrections.key(c).startsWith(k)) r.add(c);
+        Collections.sort(r);
+        return r;
+    }
+
     String appliquer(String text) {
         if(mode()==OFF) return text;
         load();
@@ -69,7 +90,7 @@ final class Memoire {
     }
 
     private boolean put(Paire p) {
-        if(!Corrections.valid(p.source) || !Corrections.valid(p.cible) || p.source.equals(p.cible))
+        if(!Corrections.expression(p.source) || !Corrections.expression(p.cible) || p.source.equals(p.cible))
             return false;
         load();
         String key=Corrections.key(p.source);

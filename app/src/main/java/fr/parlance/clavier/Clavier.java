@@ -43,9 +43,13 @@ public class Clavier extends InputMethodService {
     private boolean learn;
     private final StringBuilder recognized=new StringBuilder(),ready=new StringBuilder();
     private int selStart=-1,selEnd=-1;
-    /** Dictée seule : un mot du message a été touché pour être effacé ou redit. Une fois le mot
-     * redit, le curseur revient à la fin du message. */
+    /** L'écran de correction est ouvert (ou on tape à la place d'un passage choisi). Une fois le
+     * passage bien écrit, le curseur revient à la fin du message. */
     private boolean correction,correctionEcrite,majusculeChoisie;
+    /** Texte choisi au départ, gardé si on redit plusieurs fois ; puis ce qui l'a remplacé et où. */
+    private String origine="",ecrit="",suiteChoix="";
+    private int ecritDebut=-1;
+    private boolean tapeChoix,saisieChoix;
     private SaisieVocale saisie;
     boolean privateField;
     int caps;
@@ -91,7 +95,7 @@ public class Clavier extends InputMethodService {
         } catch(RuntimeException e) {tell("Ouvre Vivavoix puis Traduire un texte pour coller ton message.");}
     }
     @Override public boolean onKeyDown(int code,KeyEvent event) {
-        if(code==KeyEvent.KEYCODE_BACK && layout!=null && layout.fermerLangues()) return true;
+        if(code==KeyEvent.KEYCODE_BACK && recording==0 && layout!=null && layout.retour()) return true;
         return super.onKeyDown(code,event);
     }
     @Override public boolean onEvaluateFullscreenMode() { return false; }
@@ -118,7 +122,7 @@ public class Clavier extends InputMethodService {
         if(recording!=0 && !restarting) tell("Dictée arrêtée : la conversation a changé.");
         halt();
         learning.clear();
-        correction=correctionEcrite=false;
+        oublierChoix();
         selStart=Math.min(editor.initialSelStart,editor.initialSelEnd);
         selEnd=Math.max(editor.initialSelStart,editor.initialSelEnd);
         super.onStartInput(editor,restarting);
@@ -163,6 +167,7 @@ public class Clavier extends InputMethodService {
         halt();
         arreterLecture();
         learning.clear();
+        oublierChoix();
         generation++;
         ui.removeCallbacks(refresh);
     }
@@ -223,14 +228,19 @@ public class Clavier extends InputMethodService {
         if(layout==null || recording!=0 || !shown) return;
         layout.texteParole();
         String prefix=predict ? Francais.prefix(left()) : "";
-        if(dict==null || prefix.isEmpty()) {
-            layout.candidates("",new String[0]);
+        if(dict==null || prefix.isEmpty() || layout.correctionOuverte()) {
+            boolean suite=predict && prefix.isEmpty() && selStart==selEnd && !layout.correctionOuverte();
+            layout.candidates("",suite ? Suite.apres(left()) : new String[0]);
             return;
         }
         int id=generation;
         lexicon.execute(() -> {
-            String[] list=dict.propose(prefix);
+            String[] trouves=dict.propose(prefix);
             ui.post(() -> {
+                // Les noms appris passent devant : le dictionnaire ne les connaît pas.
+                java.util.LinkedHashSet<String> tous=new java.util.LinkedHashSet<>(memory.appris(prefix));
+                tous.addAll(java.util.Arrays.asList(trouves));
+                String[] list=new java.util.ArrayList<>(tous).subList(0,Math.min(3,tous.size())).toArray(new String[0]);
                 if(generation==id && shown && recording==0) layout.candidates(prefix,list);
             });
         });
@@ -259,6 +269,7 @@ public class Clavier extends InputMethodService {
 
     void type(String t) {
         if(recording!=0) return;
+        if(layout!=null) layout.finRappel();
         InputConnection c=getCurrentInputConnection();
         if(c==null) return;
         if(getCurrentInputEditorInfo().inputType==InputType.TYPE_NULL && t.length()==1) sendKeyChar(t.charAt(0));
@@ -283,27 +294,182 @@ public class Clavier extends InputMethodService {
         return new PanneauParole.Vue(texte,selStart>=0 ? selStart-avant.length() : -1,selStart,selEnd,correction);
     }
 
+    boolean predictions() { return predict; }
     boolean enCorrection() { return correction; }
-    /** Retour aux touches : la correction s'arrête sans bouger le curseur. */
-    void sansCorrection() { correction=correctionEcrite=false; }
 
-    /** Mot touché dans la dictée seule : il est sélectionné dans le champ, prêt à être effacé
-     * (« Mot ») ou redit (Parler, qui le remplace). */
-    void choisirMot(int debut,int fin,boolean majuscule) {
-        if(recording!=0 || privateField) return;
+    private void oublierChoix() {
+        correction=correctionEcrite=saisieChoix=tapeChoix=false;
+        origine=ecrit=suiteChoix="";
+        ecritDebut=-1;
+    }
+
+    /** Ouvre la correction, avec {@code debut}..{@code fin} déjà choisi (-1 : rien, ou la sélection du champ). */
+    void corriger(int debut,int fin) {
+        if(recording!=0 || privateField || layout==null) return;
         InputConnection c=getCurrentInputConnection();
         if(c==null) return;
+        arreterLecture();
+        learning.flush();
         learning.clear();
         c.finishComposingText();
+        oublierChoix();
         correction=true;
-        majusculeChoisie=majuscule;
-        if(!c.setSelection(debut,fin)) correction=false;
+        layout.ouvrirCorrection();
+        if(debut>=0 && debut<fin) choisirPassage(debut,fin);
+        else if(selStart>=0 && selStart<selEnd) proposerProches();
+    }
+
+    private boolean placer(InputConnection c,int debut,int fin) {
+        if(debut<0 || c==null || !c.setSelection(debut,fin)) return false;
+        selStart=debut;selEnd=fin;
+        return true;
+    }
+
+    /** Passage choisi dans l'écran de correction : il est sélectionné dans le champ. */
+    void choisirPassage(int debut,int fin) {
+        if(recording!=0 || !correction) return;
+        // Un nouveau choix : le texte de départ est celui qu'il contient.
+        origine=ecrit="";
+        ecritDebut=-1;
+        if(!placer(getCurrentInputConnection(),debut,fin)) return;
+        layout.montrerCorrection();
+        proposerProches();
+        later();
+    }
+
+    private String choisi() {
+        InputConnection c=getCurrentInputConnection();
+        CharSequence s=c==null ? null : c.getSelectedText(0);
+        return s==null ? "" : s.toString();
+    }
+
+    private void proposerProches() {
+        String mot=choisi();
+        if(dict==null || !Corrections.expression(mot) || mot.indexOf(' ')>=0) {
+            if(!mot.isEmpty() && layout!=null) layout.proches(Choix.homophones(mot));
+            return;
+        }
+        lexicon.execute(() -> {
+            String[] liste=dict.propose(mot);
+            ui.post(() -> {
+                if(!correction || recording!=0 || layout==null || !mot.equals(choisi())) return;
+                java.util.LinkedHashSet<String> tous=new java.util.LinkedHashSet<>(Choix.homophones(mot));
+                tous.addAll(java.util.Arrays.asList(liste));
+                layout.proches(new java.util.ArrayList<>(tous).subList(0,Math.min(4,tous.size())));
+            });
+        });
+    }
+
+    /** Avant de remplacer le choix : ce qu'il était, et ce qui le suit pour le retrouver ensuite. */
+    private boolean preparerChoix(InputConnection c) {
+        String s=choisi();
+        if(c==null || s.isEmpty() || selStart<0) return false;
+        if(origine.isEmpty()) {
+            origine=s;
+            int i=0;
+            while(i<s.length() && !Character.isLetter(s.charAt(i))) i++;
+            CharSequence avant=c.getTextBeforeCursor(64,0);
+            majusculeChoisie=i<s.length() && Character.isUpperCase(s.charAt(i)) &&
+                    !Francais.sentence(avant==null ? "" : avant.toString());
+        }
+        CharSequence apres=c.getTextAfterCursor(40,0);
+        suiteChoix=apres==null ? "" : apres.toString();
+        ecritDebut=selStart;
+        return true;
+    }
+
+    void redire() {
+        if(recording!=0 || !preparerChoix(getCurrentInputConnection())) return;
+        toggleMic();
+    }
+
+    void taper() {
+        if(recording!=0 || !preparerChoix(getCurrentInputConnection())) return;
+        saisieChoix=true;
+        caps=majusculeChoisie ? 1 : caps==2 ? 2 : 0;
+        layout.saisirCorrection(origine);
+        later();
+    }
+
+    /** « OK » pendant la saisie : retrouve ce qui a été tapé et demande si c'est bien écrit. */
+    void finTaper() {
+        if(!saisieChoix) return;
+        saisieChoix=false;
+        PanneauParole.Vue v=autourCurseur();
+        int debut=v.base<0 ? -1 : ecritDebut-v.base;
+        String t=Choix.tape(v.texte,debut,suiteChoix);
+        // Rien n'a été remplacé : le passage est toujours choisi.
+        if(selStart<selEnd || t==null || t.trim().isEmpty()) {
+            layout.ouvrirCorrection();
+            later();
+            return;
+        }
+        int[] b=Choix.sansBlancs(t,0,t.length());
+        tapeChoix=true;
+        verifier(ecritDebut+b[0],t.substring(b[0],b[1]));
+    }
+
+    void prendre(String mot) {
+        InputConnection c=getCurrentInputConnection();
+        if(recording!=0 || !preparerChoix(c) || !c.commitText(mot,1)) return;
+        tapeChoix=false;
+        verifier(ecritDebut,mot);
+    }
+
+    /** Le nouveau texte est écrit à {@code debut} : le montrer et demander s'il est bon. */
+    private void verifier(int debut,String texte) {
+        ecritDebut=debut;
+        ecrit=texte;
+        placer(getCurrentInputConnection(),debut,debut+texte.length());
+        layout.ouvrirCorrection();
+        layout.verifier(regleChoix());
+        later();
+    }
+
+    private Choix.Regle regleChoix() {
+        boolean permis=learn && "fr".equals(source()) && memory.mode()!=Memoire.OFF && dict!=null;
+        if(!permis) return Choix.regle("",null,"",true,false);
+        String ancien=Choix.nu(origine);
+        // Plusieurs mots remplacés par des mots connus : une phrase redite, pas un nom à apprendre.
+        boolean connus=dict.connait(Choix.nu(ecrit)) && (ancien.indexOf(' ')>=0 || dict.connait(ancien));
+        Choix.Regle r=Choix.regle(origine,memory.entendu(ancien),ecrit,connus,tapeChoix);
+        // « Sur confirmation » et « après deux corrections » : rien n'est retenu sans le demander.
+        return r.action==Choix.RETENIR && memory.mode()!=Memoire.UNE ? new Choix.Regle(r.action,false,r.source,r.cible) : r;
+    }
+
+    /** C'est bien écrit : la mémoire suit l'interrupteur, puis la dictée peut reprendre à la fin. */
+    void correctionBonne(boolean retenir,boolean suite) {
+        if(recording!=0) return;
+        Choix.Regle r=regleChoix();
+        if(retenir && r.action==Choix.OUBLIER) memory.oublier(r.source);
+        else if(retenir && r.action==Choix.RETENIR && !memory.retenir(r.source,r.cible)) tell("La mémoire des corrections est pleine.");
+        finCorrection();
+        if(suite) toggleMic();
+    }
+
+    /** Remet le texte de départ à la place de la correction. */
+    void remettre() {
+        InputConnection c=getCurrentInputConnection();
+        if(recording!=0 || c==null || origine.isEmpty()) return;
+        if(!choisi().equals(ecrit)) { tell("Le message a changé. Choisis le mot à nouveau."); layout.montrerCorrection(); return; }
+        String texte=origine;
+        int debut=ecritDebut;
+        if(!c.commitText(texte,1)) return;
+        choisirPassage(debut,debut+texte.length());
+    }
+
+    void supprimerPassage() {
+        if(recording!=0 || choisi().isEmpty()) return;
+        effacerMot();
+        origine=ecrit="";
+        // L'écran reste ouvert pour corriger autre chose ; la position vient du champ (onUpdateSelection).
+        layout.montrerCorrection();
         later();
     }
 
     /** Fin de la correction : le curseur revient à la fin du message, pour continuer à dicter. */
     void finCorrection() {
-        correction=correctionEcrite=false;
+        oublierChoix();
         InputConnection c=getCurrentInputConnection();
         if(c!=null && !privateField && recording==0) {
             ExtractedText e=c.getExtractedText(new ExtractedTextRequest(),0);
@@ -313,15 +479,12 @@ public class Clavier extends InputMethodService {
                 CharSequence apres=c.getTextAfterCursor(100000,0);
                 fin=selEnd+(apres==null ? 0 : apres.length());
             }
-            if(fin>=0) c.setSelection(fin,fin);
+            if(fin>=0) placer(c,fin,fin);
         }
+        if(layout!=null) layout.fermerCorrection();
+        if(capitalize && caps!=2) caps=Francais.sentence(left()) ? 1 : 0;
+        if(layout!=null) layout.updateCase();
         later();
-    }
-
-    /** Bouton « Supprimer » : le mot choisi disparaît et le curseur revient à la fin du message. */
-    void supprimerMot() {
-        effacerMot();
-        finCorrection();
     }
 
     /** Ce que fait « Mot » ou Entrée touché pendant une prise, une fois son texte écrit. */
@@ -367,6 +530,7 @@ public class Clavier extends InputMethodService {
 
     void erase() {
         if(recording!=0) return;
+        if(layout!=null) layout.finRappel();
         edited(getCurrentInputConnection(),selStart==selEnd ? selStart-1 : selStart,selEnd,"",false);
         // Android editors implement selection and grapheme-aware deletion for DEL.
         sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
@@ -398,6 +562,7 @@ public class Clavier extends InputMethodService {
     boolean sendKey() { return action==EditorInfo.IME_ACTION_SEND; }
     void enter() {
         if(recording!=0) { toggleMic(); return; }
+        if(saisieChoix) { finTaper(); return; }
         learning.flush();
         InputConnection c=getCurrentInputConnection();
         if(c!=null && action>1 && c.performEditorAction(action)) return;
@@ -411,6 +576,8 @@ public class Clavier extends InputMethodService {
         if(!privateField && c!=null) c.performContextMenuAction(android.R.id.paste);
         later();
     }
+    /** Le grand bouton Parler à la place des touches, choisi depuis les options du clavier. */
+    void toujoursParler() { prefs.edit().putBoolean("dictee_seule",true).apply(); }
     void picker() {
         halt();
         getSystemService(InputMethodManager.class).showInputMethodPicker();
@@ -549,6 +716,8 @@ public class Clavier extends InputMethodService {
                 if(useMemory) {
                     if(phrase.continuation()) text=memory.appliquer("x "+formatted).substring(2);
                     else text=memory.appliquer(formatted);
+                    // Une règle qui remettrait le mot que l'on corrige est fausse ici.
+                    if(correction && Corrections.key(Choix.nu(text)).equals(Corrections.key(Choix.nu(origine)))) text=formatted;
                 }
                 if(end) {
                     recognized.append(formatted);
@@ -646,7 +815,11 @@ public class Clavier extends InputMethodService {
             text=Texte.raccord(text,saisie.avant(),apres==null ? "" : apres.toString(),majusculeChoisie);
         }
         if(!saisie.ecrire(text,true,true)) return "Vérifie le message. Le champ a changé ou a refusé la fin du texte.";
-        if(raw!=null && saisie.debut>=0) {
+        if(correction) {
+            int[] b=Choix.sansBlancs(text,0,text.length());
+            ecrit=text.substring(b[0],b[1]);
+            ecritDebut=saisie.debut<0 ? -1 : saisie.debut+b[0];
+        } else if(raw!=null && saisie.debut>=0) {
             learning.begin(target,saisie.debut);
             learning.commit(saisie.debut,raw,text);
         }
@@ -661,11 +834,12 @@ public class Clavier extends InputMethodService {
     private void finishVoice(String problem,String lu,String lang) {
         String texte=lu==null ? "" : lu.trim();
         // Rien d'écrit (rien entendu, champ changé) : « Mot » et Entrée ne font rien, surtout pas un envoi.
-        int suite=problem==null && !texte.isEmpty() ? apresPrise : 0;
-        apresPrise=0;
         boolean corrigeait=correction;
+        // Pendant une correction, les deux boutons finissent seulement la prise.
+        int suite=problem==null && !texte.isEmpty() && !corrigeait ? apresPrise : 0;
+        apresPrise=0;
         // Seulement dans le panneau : il porte le bouton qui arrête la voix.
-        boolean lire=suite==0 && !texte.isEmpty() && shown && opt("lire_voix",true) && LectureVoix.parle(lang) &&
+        boolean lire=!corrigeait && suite==0 && !texte.isEmpty() && shown && opt("lire_voix",true) && LectureVoix.parle(lang) &&
                 lecture.disponible() && layout!=null && layout.panneauOuvert();
         if(lire && lecture.silencieux()) {
             lire=false;
@@ -673,7 +847,12 @@ public class Clavier extends InputMethodService {
             silenceSignale=true;
         }
         resetVoice(lire);
-        if(correctionEcrite) finCorrection();
+        if(correctionEcrite) {
+            correctionEcrite=false;
+            tapeChoix=false;
+            if(ecritDebut>=0) verifier(ecritDebut,ecrit);
+            else finCorrection();
+        } else if(!corrigeait && shown && !texte.isEmpty() && layout!=null) layout.rappel();
         if(shown && problem!=null) tell(problem);
         else if(shown && !texte.isEmpty() && opt("signaux",true)) signaux.jouer(Signaux.ECRIT);
         if(caps!=2 && shown) {
@@ -681,8 +860,7 @@ public class Clavier extends InputMethodService {
             layout.updateCase();
         }
         if(shown && suite==APRES_MOT) effacerMot();
-        // Pendant une correction, Entrée finit seulement la correction, comme hors dictée.
-        else if(shown && suite==APRES_ENTREE && !corrigeait) enter();
+        else if(shown && suite==APRES_ENTREE) enter();
         if(lire) lireTexte(texte,lang);
     }
 

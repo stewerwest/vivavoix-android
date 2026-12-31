@@ -177,8 +177,8 @@ public final class PhotosTest {
     }
 
     private static class Rien implements PanneauParole.Actions {
-        public void parler() {} public void entree() {} public void effacerMot() {} public void supprimer() {} public void ecouter() {}
-        public void clavier() {} public void reglages() {} public void choisir(int a, int b, boolean m) {} public void finCorrection() {}
+        public void parler() {} public void entree() {} public void effacerMot() {} public void ecouter() {}
+        public void clavier() {} public void reglages() {} public void corriger(int a, int b) {}
     }
 
     private static class RienDictee implements PanneauDictee.Actions {

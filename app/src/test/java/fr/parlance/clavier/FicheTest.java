@@ -82,14 +82,27 @@ public final class FicheTest {
         options.edit().putString("theme", theme).commit();
         Activity a = Robolectric.buildActivity(Activity.class).setup().get();
         Ui u = new Ui(a, nuit);
+        if (mot != null) {
+            int i = texte.indexOf(mot);
+            PanneauCorrection k = new PanneauCorrection(a, u, false, u.dp(340), new PanneauCorrection.Actions() {
+                public void choisir(int x, int y) {} public void redire() {} public void taper() {} public void supprimer() {}
+                public void prendre(String m) {} public void bon(boolean r, boolean q) {} public void remettre() {} public void fermer() {}
+            });
+            poser(a, k, u.dp(412), u.dp(340));
+            k.message(new PanneauParole.Vue(texte, 0, i, i + mot.length(), true));
+            k.proches(java.util.Arrays.asList("pâtes", "pâtés", "patte"));
+            calmer();
+            photo(k, nom);
+            return;
+        }
         PanneauParole p = new PanneauParole(a, u, false, u.dp(300), "FR", "Entrée", R.drawable.entree, new PanneauParole.Actions() {
-            public void parler() {} public void entree() {} public void effacerMot() {} public void supprimer() {} public void ecouter() {}
-            public void clavier() {} public void reglages() {} public void choisir(int x, int y, boolean m) {} public void finCorrection() {}
+            public void parler() {} public void entree() {} public void effacerMot() {} public void ecouter() {}
+            public void clavier() {} public void reglages() {} public void corriger(int x, int y) {}
         });
-        int i = mot == null ? texte.length() : texte.indexOf(mot), j = mot == null ? i : i + mot.length();
-        p.message(new PanneauParole.Vue(texte, 0, i, j, mot != null));
+        int i = texte.length();
+        p.message(new PanneauParole.Vue(texte, 0, i, i, false));
         poser(a, p, u.dp(412), u.dp(300));
-        p.message(new PanneauParole.Vue(texte, 0, i, j, mot != null));
+        p.message(new PanneauParole.Vue(texte, 0, i, i, false));
         calmer();
         photo(p, nom);
     }

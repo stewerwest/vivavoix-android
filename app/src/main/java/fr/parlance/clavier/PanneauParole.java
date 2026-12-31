@@ -1,15 +1,11 @@
 package fr.parlance.clavier;
 
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.ReplacementSpan;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -23,8 +19,8 @@ import static fr.parlance.clavier.Ui.AUTO;
 
 /**
  * Dictée seule : à la place des touches, le message déjà écrit, un bouton Parler, « Mot »
- * (efface le dernier mot) et Entrée. Toucher un mot du message propose de le redire ou de le
- * supprimer. La prise elle-même s'ouvre dans {@link PanneauDictee}, à la même place. Les mots de
+ * (efface le dernier mot) et Entrée. Toucher un mot du message ouvre {@link PanneauCorrection}.
+ * La prise elle-même s'ouvre dans {@link PanneauDictee}, à la même place. Les mots de
  * passe et les champs de chiffres gardent le clavier ; le petit bouton clavier en haut rend les
  * touches pour un instant.
  */
@@ -33,15 +29,11 @@ final class PanneauParole extends FrameLayout {
         void parler();
         void entree();
         void effacerMot();
-        /** Supprimer le mot choisi, puis revenir à la fin du message. */
-        void supprimer();
         void ecouter();
         void clavier();
         void reglages();
-        /** Mot touché dans le message : {@code debut}, {@code fin} dans le champ. */
-        void choisir(int debut, int fin, boolean majuscule);
-        /** Toucher hors des mots pendant une correction : le curseur revient à la fin. */
-        void finCorrection();
+        /** Mot touché dans le message : {@code debut}, {@code fin} dans le champ ; -1 si aucun. */
+        void corriger(int debut, int fin);
     }
 
     /** Ce que la dictée seule montre du champ : le texte autour du curseur et où il est. */
@@ -70,13 +62,11 @@ final class PanneauParole extends FrameLayout {
     static final long CALME_MS = 600;
     private final Maree maree;
     private final TextView message, sens, aide;
-    private final LinearLayout correction;
     private final Pilule parler;
     private final Actions actions;
     private Vue vue;
-    /** Message affiché : coupé à {@code coupe} dans vue.texte, « … » devant ({@code prefixe}),
-     * curseur de correction dessiné à {@code caret} (-1 sinon). */
-    private int coupe, prefixe, caret = -1;
+    /** Message affiché : coupé à {@code coupe} dans vue.texte, « … » devant ({@code prefixe}). */
+    private int coupe, prefixe;
     private boolean vide = true;
 
     PanneauParole(Context c, Ui ui, boolean vibration, int hauteur, String langue, String nomEntree,
@@ -106,6 +96,7 @@ final class PanneauParole extends FrameLayout {
         aide.setSingleLine(true);
         aide.setEllipsize(TextUtils.TruncateAt.END);
         u.add(tete, aide, 0, AUTO, 1, 0);
+        petit(tete, R.drawable.i_corriger, "Corriger le message", () -> a.corriger(-1, -1));
         petit(tete, R.drawable.haut_parleur, "Écouter le message à voix haute", a::ecouter);
         petit(tete, R.drawable.clavier, "Afficher les touches pour l’instant", a::clavier);
         petit(tete, R.drawable.reglages, "Réglages de Vivavoix", a::reglages);
@@ -113,7 +104,7 @@ final class PanneauParole extends FrameLayout {
 
         message = message(u, compact);
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        // Toucher un mot le choisit, pour l'effacer (« Mot ») ou le redire (Parler).
+        // Toucher un mot ouvre la correction, ce mot déjà choisi.
         final float[] ou = new float[2];
         message.setOnTouchListener((x, e) -> {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { ou[0] = e.getX(); ou[1] = e.getY(); }
@@ -121,19 +112,6 @@ final class PanneauParole extends FrameLayout {
         });
         message.setOnClickListener(x -> toucher(ou[0], ou[1]));
         u.add(page, message, ALL, 0, 1, 2);
-
-        // Un mot est choisi : le redire ou le supprimer, juste sous le texte.
-        correction = u.stack(false);
-        Pilule redire = new Pilule(u, R.drawable.micro, "Redire", "Redire le mot choisi", u.bouton, u.boutonTexte, 15);
-        redire.setOnClickListener(x -> appui(x, a::parler));
-        correction.addView(redire, new LinearLayout.LayoutParams(0, ALL, 1));
-        Pilule supprimer = new Pilule(u, 0, "Supprimer", "Supprimer le mot choisi", u.creux, u.ink, 15);
-        supprimer.setOnClickListener(x -> appui(x, a::supprimer));
-        LinearLayout.LayoutParams droite = new LinearLayout.LayoutParams(0, ALL, 1);
-        droite.setMarginStart(u.dp(8));
-        correction.addView(supprimer, droite);
-        correction.setVisibility(GONE);
-        u.add(page, correction, ALL, u.dp(compact ? 38 : 44), 0, 4);
 
         LinearLayout bas = u.stack(false);
         Pilule mot = cote(u, bas, R.drawable.effacer, "Effacer le dernier mot");
@@ -229,15 +207,13 @@ final class PanneauParole extends FrameLayout {
         sens.setContentDescription("Langue de la dictée : " + s.replace("→", "vers"));
     }
 
-    /** Le message tel qu'il est dans le champ, en gardant sa fin. Pendant une correction, le mot
-     * choisi est surligné ; une fois effacé, un curseur montre où le redire. */
+    /** Le message tel qu'il est dans le champ, en gardant sa fin. */
     void message(Vue v) {
         vue = v;
         String t = v.texte;
         int n = t.length();
         while (n > 0 && Character.isWhitespace(t.charAt(n - 1))) n--;
         String utile = t.substring(0, n);
-        caret = -1;
         vide = utile.trim().isEmpty();
         if (vide) {
             SpannableStringBuilder b = new SpannableStringBuilder("Ton message s’affichera ici.");
@@ -248,31 +224,13 @@ final class PanneauParole extends FrameLayout {
             prefixe = Texte.coupe(utile, Integer.MAX_VALUE) < coupe ? 1 : 0;
             SpannableStringBuilder b = new SpannableStringBuilder(prefixe == 1 ? "…" : "");
             b.append(utile.substring(coupe));
-            if (v.correction && v.base >= 0) {
-                int a = v.debut - v.base - coupe + prefixe, z = v.fin - v.base - coupe + prefixe;
-                if (a >= prefixe && a <= z && z <= b.length()) {
-                    if (a < z) {
-                        b.setSpan(new BackgroundColorSpan(u.ink), a, z,
-                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        b.setSpan(new ForegroundColorSpan(u.paper), a, z, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    } else {
-                        b.insert(a, "|");
-                        b.setSpan(new Curseur(u.accent, u.dp(2)), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        caret = a;
-                    }
-                }
-            }
             message.setText(b);
         }
-        boolean choisi = v.correction && v.debut < v.fin;
-        correction.setVisibility(choisi ? VISIBLE : GONE);
-        // « Redire » est alors le bouton fort : un seul à la fois.
-        parler.couleurs(choisi ? u.creux : u.bouton, choisi ? u.ink : u.boutonTexte);
-        aide.setText(choisi ? "Corriger ce mot" : v.correction ? "Parler pour le redire" : vide ? "Touche Parler" : "Relis, puis Entrée");
+        aide.setText(vide ? "Touche Parler" : "Relis, ou touche un mot");
         enBas(message);
     }
 
-    /** Toucher le message : choisir le mot sous le doigt, ou finir la correction ailleurs. */
+    /** Toucher le message : corriger le mot sous le doigt. */
     private void toucher(float x, float y) {
         if (SystemClock.uptimeMillis() < calmeJusqua || vue == null || vue.base < 0 || vide) return;
         android.text.Layout l = message.getLayout();
@@ -284,43 +242,11 @@ final class PanneauParole extends FrameLayout {
             float xx = x - message.getTotalPaddingLeft() + message.getScrollX();
             if (xx >= l.getLineLeft(ligne) - u.dp(6) && xx <= l.getLineRight(ligne) + u.dp(6)) {
                 int o = l.getOffsetForHorizontal(ligne, xx);
-                if (caret >= 0 && o > caret) o--;
                 if (o >= prefixe) m = Texte.motAutour(vue.texte, Math.min(o - prefixe + coupe, vue.texte.length()));
             }
         }
-        if (m == null) {
-            if (vue.correction) actions.finCorrection();
-            return;
-        }
+        if (m == null) return;
         if (vibrer) message.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        String t = vue.texte;
-        boolean majuscule = Character.isUpperCase(t.charAt(m[0])) && !Francais.sentence(t.substring(0, m[0]));
-        actions.choisir(vue.base + m[0], vue.base + m[1], majuscule);
-    }
-
-    /** Curseur de correction : un trait fin, sans écarter les mots (un caractère « ▏ » prenait
-     * la largeur d'une lettre entière dans la police du message). */
-    private static final class Curseur extends ReplacementSpan {
-        private final int couleur, epaisseur;
-
-        Curseur(int couleur, int epaisseur) {
-            this.couleur = couleur;
-            this.epaisseur = epaisseur;
-        }
-
-        @Override public int getSize(Paint p, CharSequence t, int a, int b, Paint.FontMetricsInt fm) {
-            if (fm != null) p.getFontMetricsInt(fm);
-            return epaisseur * 2;
-        }
-
-        @Override public void draw(Canvas c, CharSequence t, int a, int b, float x, int haut, int y, int bas, Paint p) {
-            int ancienne = p.getColor();
-            Paint.Style style = p.getStyle();
-            p.setColor(couleur);
-            p.setStyle(Paint.Style.FILL);
-            c.drawRect(x + epaisseur / 2f, y + p.ascent(), x + epaisseur * 1.5f, y + p.descent(), p);
-            p.setColor(ancienne);
-            p.setStyle(style);
-        }
+        actions.corriger(vue.base + m[0], vue.base + m[1]);
     }
 }

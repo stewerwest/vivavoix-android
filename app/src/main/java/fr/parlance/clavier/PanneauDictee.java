@@ -170,7 +170,7 @@ final class PanneauDictee extends FrameLayout {
         switch (s) {
             case PREPARATION: etat.setText("Un instant, le micro s’ouvre"); break;
             case ECOUTE:
-                etat.setText(correction ? "Redis le mot" : "Je t’écoute");
+                etat.setText(correction ? "Redis-le" : "Je t’écoute");
                 if (debut == 0) debut = SystemClock.uptimeMillis();
                 tic();
                 // La couleur ne monte qu'ici : elle dit « parle », pas « bientôt ».

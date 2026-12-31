@@ -34,6 +34,23 @@ public final class Suggestions {
         }
     }
 
+    /** Tous les mots du texte sont-ils dans le dictionnaire ? L'élision est comparée sans son article. */
+    boolean connait(String texte) {
+        if (texte == null || texte.trim().isEmpty()) return false;
+        for (String brut : texte.trim().split("[\\s\\p{Z}]+")) {
+            String t = Normalizer.normalize(brut, Normalizer.Form.NFC).toLowerCase(Locale.FRENCH).replace('’', '\'');
+            if (!dedans(t) && !dedans(t.replaceFirst("^(?:[ldjmtsnc]|qu)'", ""))) return false;
+        }
+        return true;
+    }
+
+    private boolean dedans(String t) {
+        String key = fold(t);
+        if (key.isEmpty()) return false;
+        for (Word w : initials.get(key.charAt(0) - 'a')) if (w.text.equals(t)) return true;
+        return false;
+    }
+
     /** Renvoie des mots entiers, à substituer au préfixe seulement si l'utilisateur le demande. */
     public String[] propose(String prefix) {
         if (prefix == null || prefix.isEmpty() || prefix.length() > 32) return NONE;

@@ -235,21 +235,102 @@ public final class Duo extends Activity {
     }
 
     private void ouvrirMenu() {
-        String[] choix = {mainsLibres ? "Arrêter les mains libres" : "Mains libres : Duo reconnaît qui parle",
-                "Débit de la voix : " + NOMS_DEBITS[debit()].toLowerCase(Locale.FRENCH),
+        String[] choix = {"Voix de mes phrases : " + nomMaVoix(),
                 "Voix de l’invité : " + nomVoix(INVITE),
+                "Débit de la voix : " + NOMS_DEBITS[debit()].toLowerCase(Locale.FRENCH),
                 faceAFace ? "Mettre les deux moitiés dans le même sens" : "Retourner la moitié de l’invité",
+                "Effacer la conversation",
                 "Fermer Duo"};
         new AlertDialog.Builder(this).setTitle("Duo").setItems(choix, (d, i) -> {
-            if (i == 0) basculerMode();
-            else if (i == 1) choisirDebit();
-            else if (i == 2) choisirVoixInvite();
+            if (i == 0) startActivity(new Intent(this, VoixDuo.class));
+            else if (i == 1) choisirVoixInvite();
+            else if (i == 2) choisirDebit();
             else if (i == 3) {
                 faceAFace = !faceAFace;
                 prefs.edit().putBoolean("face", faceAFace).apply();
                 orienter();
-            } else finish();
+            } else if (i == 4) effacer();
+            else finish();
         }).show();
+    }
+
+    /** Vrai si Duo peut dire autre chose : aucun micro ouvert, aucun tour en route. */
+    private boolean libre() {
+        if (micCote < 0 && !occupe()) return true;
+        Toast.makeText(this, mainsLibres ? "Arrête d’abord les mains libres." : "Attends la fin du tour en cours.", Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
+    private void effacer() {
+        if (!libre()) return;
+        for (int c = 0; c < 2; c++) {
+            tours[c] = null;
+            moitie[c].liste.removeAllViews();
+            moitie[c].vide();
+        }
+    }
+
+    /** Une phrase touchée : la réécouter, corriger ce que Duo a compris, ou copier. */
+    private void ouvrirPhrase(Tour t) {
+        if (!t.fini) return;
+        ArrayList<String> noms = new ArrayList<>();
+        ArrayList<Runnable> actions = new ArrayList<>();
+        if (!t.traduction.isEmpty()) { noms.add("Réécouter la traduction"); actions.add(() -> redire(t)); }
+        noms.add("Corriger la phrase, puis la redire");
+        actions.add(() -> corriger(t));
+        noms.add("Copier les deux textes");
+        actions.add(() -> {
+            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(
+                    android.content.ClipData.newPlainText("Duo", t.original + "\n" + t.traduction));
+            if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, "Copié.", Toast.LENGTH_SHORT).show();
+        });
+        new AlertDialog.Builder(this).setTitle(t.original.isEmpty() ? t.traduction : t.original)
+                .setItems(noms.toArray(new String[0]), (d, i) -> actions.get(i).run()).show();
+    }
+
+    private void redire(Tour t) {
+        if (!libre() || t.traduction.isEmpty() || !moteur.pret()) return;
+        ArrayList<String> textes = new ArrayList<>(Collections.singletonList(t.traduction));
+        int g = generation;
+        aParler.incrementAndGet();
+        voixEnFile.incrementAndGet(t.auteur);
+        if (!parole.post(() -> parler(t, textes, g))) { aParler.decrementAndGet(); voixEnFile.decrementAndGet(t.auteur); }
+        rafraichir();
+    }
+
+    /** Duo a mal compris : on corrige le texte, il le traduit à nouveau et le redit. */
+    private void corriger(Tour t) {
+        if (!libre()) return;
+        android.widget.EditText champ = new android.widget.EditText(this);
+        champ.setText(t.original);
+        champ.setSelection(champ.length());
+        champ.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        FrameLayout cadre = new FrameLayout(this);
+        cadre.setPadding(u.dp(20), u.dp(8), u.dp(20), 0);
+        cadre.addView(champ, ALL, AUTO);
+        AlertDialog d = new AlertDialog.Builder(this).setTitle("Phrase en " + nomMinuscule(t.de)).setView(cadre)
+                .setNegativeButton("Annuler", null)
+                .setPositiveButton("Traduire", (x, i) -> {
+                    String texte = champ.getText().toString().trim();
+                    if (texte.isEmpty() || !libre()) return;
+                    enCours.incrementAndGet(t.auteur);
+                    rafraichir();
+                    travail.post(() -> {
+                        String traduit = traduireTexte(texte, t.de, t.vers);
+                        if (!traduit.isEmpty()) synchronized (t) { t.original = texte; t.traduction = traduit; }
+                        if (enCours.decrementAndGet(t.auteur) < 0) enCours.set(t.auteur, 0);
+                        ui.post(() -> {
+                            if (isDestroyed()) return;
+                            rafraichir();
+                            if (traduit.isEmpty()) return;
+                            afficher(t);
+                            redire(t);
+                        });
+                    });
+                }).create();
+        if (d.getWindow() != null) d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
     }
 
     private void choisirDebit() {
@@ -904,7 +985,10 @@ public final class Duo extends Activity {
 
     private void afficher(Tour t) {
         for (int c = 0; c < 2; c++) {
-            if (t.vues[c] == null) t.vues[c] = moitie[c].bulle(t.auteur == c);
+            if (t.vues[c] == null) {
+                t.vues[c] = moitie[c].bulle();
+                t.vues[c].ligne.setOnClickListener(v -> ouvrirPhrase(t));
+            }
             Bulle b = t.vues[c];
             boolean sienne = t.auteur == c;
             String principal = sienne ? t.original : t.traduction;
@@ -975,7 +1059,7 @@ public final class Duo extends Activity {
         final LinearLayout racine, liste;
         final ScrollView defil;
         final TextView aide, titre, etat;
-        final Pilule bouton, voixBouton;
+        final Pilule bouton, mode;
         private String[] mots;
 
         Moitie(int c) {
@@ -1001,7 +1085,7 @@ public final class Duo extends Activity {
                 TextView plus = u.text("⋯", 22, u.ink, true);
                 plus.setGravity(Gravity.CENTER);
                 plus.setBackground(u.press(0, 22));
-                plus.setContentDescription("Réglages de Duo : mains libres, débit, voix de l’invité, fermer");
+                plus.setContentDescription("Réglages de Duo : voix, débit, sens de l’écran, effacer, fermer");
                 plus.setOnClickListener(v -> ouvrirMenu());
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(u.dp(44), u.dp(44));
                 p.setMarginStart(u.dp(4));
@@ -1024,12 +1108,13 @@ public final class Duo extends Activity {
             bouton.setOnClickListener(v -> appui(cote));
             u.add(bas, bouton, 0, u.dp(54), 1, 0);
             if (c == MOI) {
-                voixBouton = new Pilule(u, R.drawable.haut_parleur, "", null, u.creux, u.ink, 14);
-                voixBouton.setOnClickListener(v -> startActivity(new Intent(Duo.this, VoixDuo.class)));
+                // Les deux façons de se parler, visibles : elles étaient cachées dans le menu.
+                mode = new Pilule(u, R.drawable.i_voix, "", null, u.creux, u.ink, 14);
+                mode.setOnClickListener(v -> basculerMode());
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(AUTO, u.dp(54));
                 p.setMarginStart(u.dp(8));
-                bas.addView(voixBouton, p);
-            } else voixBouton = null;
+                bas.addView(mode, p);
+            } else mode = null;
             u.add(racine, bas, ALL, AUTO, 0, 8);
             majTextes();
         }
@@ -1041,7 +1126,7 @@ public final class Duo extends Activity {
             if (cote == MOI) {
                 titre.setText("Français  ›  " + Langues.nom(inv) + "  ▾");
                 titre.setContentDescription("Je parle français, l’invité parle " + nomMinuscule(inv) + ". Toucher pour changer sa langue.");
-                aide.setText("Touche Parler. Duo le dira en " + nomMinuscule(inv) + ", puis te traduira la réponse.");
+                aide.setText("Touche Parler. Duo le dira en " + nomMinuscule(inv) + ", puis te traduira la réponse. Touche une phrase pour la réécouter ou la corriger.");
             } else {
                 titre.setText(endonyme(inv) + "  ▾");
                 titre.setContentDescription("Langue de l’invité : " + nomMinuscule(inv) + ". Toucher pour changer.");
@@ -1065,11 +1150,11 @@ public final class Duo extends Activity {
                     : action == Scene.COUPER ? "Couper la voix de Duo"
                     : action == Scene.ARRETER ? "Arrêter les mains libres" : "Parler en français") : mot);
             bouton.attente(action == Scene.PATIENTER);
-            if (voixBouton != null) voixBouton.dire(R.drawable.haut_parleur, nomMaVoix(),
-                    "Voix de Duo pour mes phrases : " + nomMaVoix() + ". Toucher pour changer.");
+            if (mode != null) mode.dire(mainsLibres ? R.drawable.micro : R.drawable.i_voix, mainsLibres ? "Chacun son tour" : "Mains libres",
+                    mainsLibres ? "Revenir à chacun son tour" : "Mains libres : Duo reconnaît qui parle, sans toucher l’écran");
         }
 
-        Bulle bulle(boolean sienne) {
+        Bulle bulle() {
             if (aide.getParent() != null) liste.removeView(aide);
             // Les échanges passés s'effacent un peu : on lit d'abord ce qui vient d'être dit.
             for (int i = 0; i < liste.getChildCount(); i++) {
@@ -1080,9 +1165,10 @@ public final class Duo extends Activity {
             Bulle b = new Bulle();
             b.ligne = u.stack(true);
             b.ligne.setTag(b);
+            b.ligne.setBackground(u.press(0, 12));
+            b.ligne.setFocusable(true);
             b.principal = u.text("…", 22, u.ink, true);
             b.principal.setLineSpacing(u.dp(3), 1f);
-            b.principal.setTextIsSelectable(true);
             b.detail = u.text("", 14, u.doux, false);
             u.add(b.ligne, b.principal, ALL, AUTO, 0, 0);
             u.add(b.ligne, b.detail, ALL, AUTO, 0, 4);
